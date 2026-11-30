@@ -396,6 +396,7 @@ SummonAnnoyance:
   catch-up-ticks: 60          # if they got farther than hover-range, it reappears behind them this often (60 = every 3 seconds)
   lifetime-ticks: 1200        # despawns after this long (1200 = 60 seconds, 0 = never)
   max-active: 1               # how many of these you can have out at once
+  haunts-owner: 1             # TEMPORARY, for testing: 1 = it haunts you as soon as it is summoned; 0 = normal (whoever you hurt)
 
 # End it (lent while Pink! is out): Pink! grows huge, runs at its target and blows up. The summon's cooldown starts then.
 EndIt:
