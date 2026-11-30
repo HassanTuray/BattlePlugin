@@ -380,6 +380,23 @@ SummonPink:
   bomb-damage: 4              # health points dealt by the blast (4 = 2 hearts)
   bomb-knockback: 1.0         # push away from the blast
 
+# ---- Annoyance (shikigami item): a see-through puff of cloud (faint white wisps) that haunts whoever you hurt ----
+# Like the Bracken: it creeps up behind them while they are not looking and backs away while they stare at it.
+SummonAnnoyance:
+  cooldown: 15
+  health: 20                  # its health points (2 = one heart)
+  hover-range: 7              # it starts this far behind its victim, backs away to here when stared at, and never lets them get farther for long
+  move-speed: 0.25            # how fast it creeps (blocks per tick; 0.25 is a little slower than sprinting, so running shakes it off for a while)
+  retreat-speed: 0.45         # how fast it backs away while being looked at
+  orbit-speed: 6              # how fast it swings round towards their back while unseen (degrees per tick)
+  look-angle: 25              # they are looking at it if it is within this many degrees of where they look (and nothing is in between)
+  touch-range: 0.5            # this close to them (blocks) and it hurts them
+  damage: 1                   # health points each time (1 = half a heart)
+  damage-interval-ticks: 20   # how often it hurts them while that close (20 = every second)
+  catch-up-ticks: 60          # if they got farther than hover-range, it reappears behind them this often (60 = every 3 seconds)
+  lifetime-ticks: 1200        # despawns after this long (1200 = 60 seconds, 0 = never)
+  max-active: 1               # how many of these you can have out at once
+
 # End it (lent while Pink! is out): Pink! grows huge, runs at its target and blows up. The summon's cooldown starts then.
 EndIt:
   cooldown: 0                 # it is used once and taken away, so this never matters

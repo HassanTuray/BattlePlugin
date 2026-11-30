@@ -34,6 +34,7 @@ import com.hfturay.battleplugin.resourcepackservice.ResourcePackService;
 import com.hfturay.battleplugin.particleservice.ParticleService;
 import com.hfturay.battleplugin.projectileservice.ProjectileService;
 import com.hfturay.battleplugin.serversetup.HungerLogger;
+import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.AnnoyanceHelper;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.GuyHelper;
 import com.hfturay.battleplugin.combatservice.AbilityUseLog;
 import com.hfturay.battleplugin.shikigamiservice.ShikigamiService;
@@ -62,6 +63,7 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
     private NeverendingNightService neverendingNightService;
     private MalwareService malwareService;
     private GuyHelper guyHelper;
+    private AnnoyanceHelper annoyanceHelper;
     private final AbilityUseLog abilityUseLog = new AbilityUseLog();
     private KitService kitService;
     private AbilityTuning abilityTuning;
@@ -164,6 +166,8 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         pm.registerEvents(malwareService, this);
         guyHelper = new GuyHelper();
         pm.registerEvents(guyHelper, this);
+        annoyanceHelper = new AnnoyanceHelper();
+        pm.registerEvents(annoyanceHelper, this);
         resourcePackService.reload(getConfig());
         pm.registerEvents(visualService, this);
         pm.registerEvents(new DeathLogger(), this);
@@ -311,6 +315,10 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
 
     public GuyHelper getGuyHelper() {
         return guyHelper;
+    }
+
+    public AnnoyanceHelper getAnnoyanceHelper() {
+        return annoyanceHelper;
     }
 
     public AbilityUseLog getAbilityUseLog() {

@@ -52,6 +52,7 @@ public final class AbilityTuning {
         "lifetime-ticks", "idle-ticks", "max-active", "hit-memory-ticks", "flame-interval-ticks", "attack-hit-delay-ticks",
         "bomb-interval-ticks", "bomb-speed", "bomb-gravity", "bomb-hitbox", "bomb-max-ticks", "bomb-radius", "bomb-damage", "bomb-knockback",
         "grow-ticks", "guard-range",
+        "hover-range", "move-speed", "retreat-speed", "orbit-speed", "look-angle", "touch-range", "catch-up-ticks",
         // Domain expansions
         "mist-thickness", "affects-caster", "stalker-hunts-caster",
         "dash-speed", "dash-delay-ticks", "hover-height", "hover-behind", "learn-damage", "learn-window-ticks", "scan-ticks", "scan-distance", "chaos-cost", "form-ticks", "tower-height", "flame-height", "endermen-count", "phantom-count", "warden-count",

@@ -55,6 +55,7 @@ import com.hfturay.battleplugin.ability.abilities.muhammadabilities.PipeBomb;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.RevolutionarySpirit;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.Shortcut;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.EndIt;
+import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.SummonAnnoyance;
 import com.hfturay.battleplugin.ability.abilities.swordabilities.DamascusSlash;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.SummonGuy;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.SummonPink;
@@ -157,6 +158,7 @@ public final class AbilityRegistry {
         register(AbilitySlot.SHIKIGAMI, SummonGuy.class, "Guy");
         register(AbilitySlot.SHIKIGAMI, SummonPink.class, "Pink");
         register(AbilitySlot.SHIKIGAMI, EndIt.class);          // lent to Pink!'s owner while Pink! is out
+        register(AbilitySlot.SHIKIGAMI, SummonAnnoyance.class, "Annoyance");
 
         // domain item (amethyst shard)
         register(AbilitySlot.DOMAIN, NeverendingNight.class);
