@@ -56,8 +56,8 @@ public class MichaelBomb extends MaximumTechnique {
     private static final double BOMB_LIFT = HANDS + PinkVisuals.BALL_RADIUS * PinkVisuals.GIANT_BOMB_SCALE;
     /** The white plus that flashes when it goes off, this big compared with the explosion's power. */
     private static final double FLASH_PER_POWER = 0.6;
-    /** Where Pink! hovers: this high above the middle point between the two pinned. */
-    private static final double HOVER_HEIGHT = 1.0;
+    /** Where Pink! hovers: its feet this many blocks above the middle point between the two pinned (the higher one). */
+    private static final double HOVER_HEIGHT = 5.0;
     /** Pink! is there once this close to its spot; it gives up flying after MAX_FLY_TICKS and simply appears there. */
     private static final double ARRIVED = 0.4;
     private static final int MAX_FLY_TICKS = 100;
