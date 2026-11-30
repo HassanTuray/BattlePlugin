@@ -10,26 +10,78 @@ final class PinkVisuals {
     private PinkVisuals() {}
 
     /** How far above the bomb's middle the tip of the fuse is, before scaling; PinkParticles puts the flame there. */
-    static final double FUSE_TIP = 0.47;
-    static final double BOMB_SCALE = 1.2;
+    static final double FUSE_TIP = 0.38;
+    /** The thrown bomb: about 1.1 blocks across, big enough for its face to read. */
+    static final double BOMB_SCALE = 2.2;
+    /** MichaelBomb's bomb: the same bomb, about 3 blocks across, that Pink! hangs from like a balloon. */
+    static final double GIANT_BOMB_SCALE = 6.0;
+    /** The ball's radius before scaling (half its widest slab). */
+    static final double BALL_RADIUS = 0.25;
 
     /**
-     * The cartoon bomb: a round black ball (a cube, the same cube tipped 45 degrees, and a wide and a tall slab, which
-     * together read as round), a grey metal cap on top, a short fuse leaning out of the cap, and a white shine on its
-     * front. About 0.6 blocks across after the 1.2x scale. It stays upright (level) while it flies, only turning to
-     * face the way it is going. The projectile is at the middle of the ball.
+     * Pink!'s bomb: a round white ball with a derpy face on its front (two small black eyes, a wide U of a smile, and
+     * two little fangs hanging from it, drawn as black outlines on the white), and a short dark fuse on top. It stays
+     * upright (level) and faces the way it is going, so whoever it flies at sees the face. The anchor is the middle of
+     * the ball.
      */
-    static final VisualSpec BOMB = BlockModel.builder()
-        .scale(BOMB_SCALE)
-        .level()
-        .part(Material.BLACK_CONCRETE, 0, 0, 0, 0.44, 0.44, 0.44)            // the ball
-        .part(Material.BLACK_CONCRETE, 0, 0, 0, 0.44, 0.44, 0.44, 45)
-        .part(Material.BLACK_CONCRETE, 0, 0, 0, 0.50, 0.32, 0.50)            // rounds out the sides
-        .part(Material.BLACK_CONCRETE, 0, 0, 0, 0.32, 0.50, 0.32)            // and the top and bottom
-        .part(Material.GRAY_CONCRETE, 0, 0.27, 0, 0.18, 0.08, 0.18)          // the cap
-        .part(Material.LIGHT_GRAY_CONCRETE, 0, 0.32, 0, 0.12, 0.04, 0.12)    // its rim
-        .part(Material.BROWN_CONCRETE, 0, 0.40, -0.02, 0.035, 0.14, 0.035, -25)   // the fuse, leaning back
-        .part(Material.WHITE_CONCRETE, -0.10, 0.08, 0.26, 0.07, 0.07, 0.02)  // the shine, just in front of the ball
-        .part(Material.WHITE_CONCRETE, -0.03, 0.13, 0.26, 0.035, 0.035, 0.02)
-        .build();
+    static final VisualSpec BOMB = bomb(BOMB_SCALE);
+
+    /** The gigantic bomb Pink! hangs from for MichaelBomb: the same bomb at GIANT_BOMB_SCALE. */
+    static final VisualSpec GIANT_BOMB = bomb(GIANT_BOMB_SCALE);
+
+    /** Where the face sits: just in front of the ball's flat front (the wide slab ends at z = 0.25). */
+    private static final double FACE_Z = 0.256;
+    private static final double FACE_DEPTH = 0.012;
+    /** How thick the smile and the fang outlines are. */
+    private static final double LINE = 0.014;
+
+    /** The bomb at this scale. */
+    private static VisualSpec bomb(double scale) {
+        BlockModel.Builder bomb = BlockModel.builder().scale(scale).level();
+
+        // the ball: a cube, the same cube tipped 45 degrees each way, and a wide and a tall slab, which read as round
+        bomb.part(Material.WHITE_CONCRETE, 0, 0, 0, 0.44, 0.44, 0.44);
+        bomb.part(Material.WHITE_CONCRETE, 0, 0, 0, 0.44, 0.44, 0.44, 45);
+        bomb.part(Material.WHITE_CONCRETE, 0, 0, 0, 0.44, 0.44, 0.44, 0, 45);
+        bomb.part(Material.WHITE_CONCRETE, 0, 0, 0, 0.50, 0.32, 0.50);
+        bomb.part(Material.WHITE_CONCRETE, 0, 0, 0, 0.32, 0.50, 0.32);
+
+        // the fuse, leaning a little to one side
+        bomb.part(Material.GRAY_CONCRETE, 0.015, 0.335, 0, 0.03, 0.09, 0.03, 0, -20);
+
+        // the eyes: two small black ovals, set wide
+        bomb.part(Material.BLACK_CONCRETE, -0.065, 0.06, FACE_Z, 0.035, 0.06, FACE_DEPTH);
+        bomb.part(Material.BLACK_CONCRETE, 0.065, 0.06, FACE_Z, 0.035, 0.06, FACE_DEPTH);
+
+        // the smile: a wide U, lowest in the middle, drawn as short black strokes along the curve
+        int strokes = 8;
+        double halfWidth = 0.12;
+        for (int i = 0; i < strokes; i++) {
+            double x0 = -halfWidth + 2 * halfWidth * i / strokes;
+            double x1 = -halfWidth + 2 * halfWidth * (i + 1) / strokes;
+            line(bomb, x0, smile(x0, halfWidth), x1, smile(x1, halfWidth));
+        }
+
+        // the fangs: two small downward points under the smile, either side of the middle, outlined in black
+        for (double x : new double[] { -0.045, 0.045 }) {
+            double top = smile(x, halfWidth);
+            line(bomb, x - 0.016, top, x, top - 0.042);
+            line(bomb, x + 0.016, top, x, top - 0.042);
+        }
+        return bomb.build();
+    }
+
+    /** The smile's height at x: a U whose corners are higher than its middle. */
+    private static double smile(double x, double halfWidth) {
+        double t = x / halfWidth;
+        return -0.035 - 0.045 * (1 - t * t);
+    }
+
+    /** A thin black stroke on the face from (x0, y0) to (x1, y1), leaned (rolled) to run between them. */
+    private static void line(BlockModel.Builder bomb, double x0, double y0, double x1, double y1) {
+        double dx = x1 - x0, dy = y1 - y0;
+        double length = Math.hypot(dx, dy) + LINE * 0.5;            // a little overlap so the strokes join up
+        double roll = Math.toDegrees(Math.atan2(dy, dx));
+        bomb.part(Material.BLACK_CONCRETE, (x0 + x1) / 2, (y0 + y1) / 2, FACE_Z + 0.002, length, LINE, FACE_DEPTH, 0, roll);
+    }
 }

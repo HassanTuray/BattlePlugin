@@ -491,6 +491,19 @@ SeattleMist:
   leash-distance: 40          # farther than this from you and it is teleported to you
   speed: 1.1                  # movement speed multiplier
 
+# ---- Maximum: MichaelBomb (amethyst shard, needs Pink! out) ----
+# Pins you and the enemy in front of you; Pink! floats over you both, hanging from a gigantic bomb like a balloon.
+# If you live through the fuse it goes off: an explosion that kills you, the enemy and Pink!. If you die first or
+# Pink! is killed, it fizzles.
+MichaelBomb:
+  cooldown: 30
+  chaos-cost: 50              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  range: 3                    # how far the hitscan reaches for the enemy (3 = as far as a normal hit)
+  speed: 0.6                  # how fast Pink! floats over to you (blocks per tick)
+  duration-ticks: 100         # how long the fuse burns once Pink! is there (100 = 5 seconds)
+  explosion-power: 25         # the size of the explosion (TNT is 4)
+  break-blocks: 0             # 1 = the explosion breaks blocks (a power 25 crater is enormous); 0 = it only hurts
+
 # Flying Raijin (Hassan). MarkRaijin fires the marking arrow; UseRaijin teleports to the mark.
 MarkRaijin:
   cooldown: 1

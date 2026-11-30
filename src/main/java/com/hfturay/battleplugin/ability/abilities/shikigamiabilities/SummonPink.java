@@ -1,7 +1,9 @@
 package com.hfturay.battleplugin.ability.abilities.shikigamiabilities;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import org.bukkit.Location;
 import org.bukkit.entity.LivingEntity;
@@ -15,7 +17,6 @@ import com.hfturay.battleplugin.ability.Ability;
 import com.hfturay.battleplugin.ability.AbilitySlot;
 import com.hfturay.battleplugin.ability.Activation;
 import com.hfturay.battleplugin.ability.RequiresSettings;
-import com.hfturay.battleplugin.ability.abilities.muhammadabilities.PipeBombCallBack;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.projectileservice.VirtualProjectile;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
@@ -31,9 +32,9 @@ import net.kyori.adventure.text.format.NamedTextColor;
 /**
  * Summons Pink!: a shikigami shaped like a normal player, wearing the pink skin (models/skins/pink.png). It follows its
  * owner and only joins the owner's own fight: its target is whoever the owner last hit or whoever last hurt the owner,
- * whichever happened more recently. Every bomb-interval-ticks it throws a cartoon bomb (PinkVisuals.BOMB, with the
- * pipe bomb's blast) at that target in a fast arc, and it punches the
- * target when close. With no target it throws nothing. It never strays more than guard-range from its owner, even
+ * whichever happened more recently. Every bomb-interval-ticks it throws its white face bomb (PinkVisuals.BOMB; it goes
+ * off with a white plus-shaped flash, see PinkBombCallback) at that target in a fast arc, and it punches the target
+ * when close. With no target it throws nothing. It never strays more than guard-range from its owner, even
  * when its target is farther away (see GuardOwner).
  * While it is out, its owner also has End it (see EndIt) on the shikigami item. The summon's cooldown starts when Pink!
  * is gone (blown up, killed, timed out), not when it is summoned.
@@ -46,6 +47,15 @@ import net.kyori.adventure.text.format.NamedTextColor;
 public class SummonPink extends Ability {
     /** The BetterModel model: plugins/BetterModel/models/pink.bbmodel (made by models/tools/make_pink.js, copied by deploy). */
     private static final String MODEL = "pink";
+
+    /** Each owner's Pink! while it is out (abilities that need one, like MichaelBomb, look it up here). */
+    private static final Map<UUID, BrainShikigami> ACTIVE = new HashMap<>();
+
+    /** This owner's Pink!, if it is out and alive; otherwise null. */
+    public static BrainShikigami activePink(UUID owner) {
+        BrainShikigami pink = ACTIVE.get(owner);
+        return pink != null && pink.mob().isValid() && !pink.mob().isDead() ? pink : null;
+    }
 
     public SummonPink(BattlePlayer owner) {
         super(owner);
@@ -74,6 +84,7 @@ public class SummonPink extends Ability {
         Zombie zombie = where.getWorld().spawn(where, Zombie.class);
         BrainShikigami pink = new BrainShikigami(zombie, owner, spec());
         BattlePlugin.getInstance().getShikigamiService().add(pink);
+        ACTIVE.put(owner.getPlayer().getUniqueId(), pink);
         lendEndIt(pink);
         // The cooldown starts when Pink! is gone (its end reaction), not now.
         return Activation.USED_NO_COOLDOWN;
@@ -94,7 +105,8 @@ public class SummonPink extends Ability {
     }
 
     /** Pink! is gone, however it went: End it goes away and the summon's cooldown starts. */
-    private void onPinkEnded() {
+    private void onPinkEnded(BrainShikigami pink) {
+        ACTIVE.remove(owner.getPlayer().getUniqueId(), pink);
         owner.getLoadout().remove(EndIt.class);
         startCooldown();
     }
@@ -131,7 +143,7 @@ public class SummonPink extends Ability {
 
         VirtualProjectile bomb = new VirtualProjectile(hand, velocity, velocity.length(), settingInt("bomb-max-ticks"),
             owner, setting("bomb-hitbox"),
-            new PipeBombCallBack(setting("bomb-radius"), setting("bomb-damage"), setting("bomb-knockback")),
+            new PinkBombCallback(setting("bomb-radius"), setting("bomb-damage"), setting("bomb-knockback")),
             PinkParticles.BOMB_FUSE);
         bomb.setVisual(PinkVisuals.BOMB);
         bomb.setMotionFunction((v, t) -> v.setY(v.getY() - gravity));
@@ -156,7 +168,7 @@ public class SummonPink extends Ability {
                 DespawnRules.inactivity(settingInt("idle-ticks")),
                 DespawnRules.ownerDied(),
                 DespawnRules.ownerOffline()),
-            (self, reason) -> onPinkEnded(),
+            (self, reason) -> onPinkEnded(self),
             List.of(
                 // Throws a bomb at its target, then waits bomb-interval-ticks. No target, no bomb.
                 new ShikigamiTrigger(

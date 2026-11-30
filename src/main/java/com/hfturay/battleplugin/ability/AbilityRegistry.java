@@ -55,6 +55,7 @@ import com.hfturay.battleplugin.ability.abilities.muhammadabilities.PipeBomb;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.RevolutionarySpirit;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.Shortcut;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.EndIt;
+import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.MichaelBomb;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.SummonAnnoyance;
 import com.hfturay.battleplugin.ability.abilities.swordabilities.DamascusSlash;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.SummonGuy;
@@ -168,6 +169,7 @@ public final class AbilityRegistry {
 
         // maximum techniques (also on the amethyst shard; they cost chaos, see MaximumTechnique)
         register(AbilitySlot.DOMAIN, ExplosiveGravityBomb.class);
+        register(AbilitySlot.DOMAIN, MichaelBomb.class);      // needs Pink! out
 
         // bundles (every part must be registered above)
         bundle("FlyingRaijin", MarkRaijin.class, UseRaijin.class);

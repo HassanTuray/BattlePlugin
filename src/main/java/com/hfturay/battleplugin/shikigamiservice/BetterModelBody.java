@@ -86,6 +86,14 @@ final class BetterModelBody implements Body {
         tracker.animate(options.get(index % options.size()), AnimationModifier.DEFAULT_WITH_PLAY_ONCE);
     }
 
+    /** The model's own looping animation, run with its own loop setting (play() forces play-once). */
+    @Override
+    public void playLooping(String animation) {
+        if (!tracker.isClosed()) {
+            tracker.animate(animation, AnimationModifier.DEFAULT);
+        }
+    }
+
     /** The mob and the model both: BetterModel draws the model for each player separately, so it hides it per player. */
     @Override
     public void setVisibleTo(Player player, boolean visible) {

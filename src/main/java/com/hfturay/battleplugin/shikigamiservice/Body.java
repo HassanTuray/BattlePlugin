@@ -18,6 +18,13 @@ public interface Body {
     /** Names used so far: "attack". More can be added without touching existing bodies. */
     void play(String animation);
 
+    /**
+     * Plays an animation that keeps going (a model animation set to loop) until something else replaces it, rather
+     * than once like play(). A vanilla mob has no animations, so it does nothing here.
+     */
+    default void playLooping(String animation) {
+    }
+
     /** Take the visuals away (the mob itself is removed by the service). */
     void remove();
 

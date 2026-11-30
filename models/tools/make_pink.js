@@ -156,6 +156,16 @@ function buildAnimations() {
   anim('death', 'once', 1.0, [
     R('body', [[0, 0, 0, 0], [0.5, 0, 0, 60], [1.0, 0, 0, 90]]),
   ]);
+
+  // hang: holding on to the bottom of a big balloon of a bomb (MichaelBomb): both arms straight up gripping it, the
+  // legs dangling and swinging a little, the body swaying as it drifts
+  anim('hang', 'loop', 2.0, [
+    R('right_arm', [[0, 175, 0, 0], [1.0, 172, 0, 0], [2.0, 175, 0, 0]]),
+    R('left_arm', [[0, 175, 0, 0], [1.0, 172, 0, 0], [2.0, 175, 0, 0]]),
+    R('right_leg', [[0, 8, 0, 0], [1.0, -6, 0, 0], [2.0, 8, 0, 0]]),
+    R('left_leg', [[0, -6, 0, 0], [1.0, 8, 0, 0], [2.0, -6, 0, 0]]),
+    R('upper', [[0, 0, 0, 3], [1.0, 0, 0, -3], [2.0, 0, 0, 3]]),
+  ]);
 }
 
 // ---------------------------------------------------------------- assemble the .bbmodel
@@ -187,7 +197,7 @@ function validate(model, skin) {
     if (!names.has(need)) problems.push('missing bone ' + need);
   }
   const have = new Set(model.animations.map((a) => a.name));
-  for (const need of ['idle', 'walk', 'attack', 'death']) {
+  for (const need of ['idle', 'walk', 'attack', 'death', 'hang']) {
     if (!have.has(need)) problems.push('missing animation ' + need);
   }
   const ids = new Set(model.elements.map((e) => e.uuid));
