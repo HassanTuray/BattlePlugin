@@ -43,13 +43,9 @@ import com.hfturay.battleplugin.targetingservice.Targets;
  */
 public final class AnnoyanceHelper implements Listener {
 
-    /**
-     * The numbers for one summoned Annoyance, read from abilities.yml when it is summoned. hauntsOwner (for testing):
-     * it haunts its own owner from the moment it is summoned.
-     */
+    /** The numbers for one summoned Annoyance, read from abilities.yml when it is summoned. */
     public record Settings(double hoverRange, double moveSpeed, double retreatSpeed, double orbitSpeed,
-                           double lookAngle, double touchRange, double damage, int damageInterval, int catchUpTicks,
-                           boolean hauntsOwner) { }
+                           double lookAngle, double touchRange, double damage, int damageInterval, int catchUpTicks) { }
 
     /** Where it floats beside its owner when it has nobody to haunt: to their right, about shoulder height. */
     private static final double SIDE = 1.2, HEIGHT = 1.3;
@@ -94,13 +90,7 @@ public final class AnnoyanceHelper implements Listener {
     /** Starts moving this Annoyance. A newer one replaces an older one of the same owner. */
     public void register(BrainShikigami brain, Settings settings) {
         brain.mob().setGravity(false);
-        Annoyance annoyance = new Annoyance(brain, settings);
-        annoyances.put(brain.ownerId(), annoyance);
-        Player owner = brain.getOwner().getPlayer();
-        if (settings.hauntsOwner() && owner != null) {
-            annoyance.target = owner.getUniqueId();     // testing: it goes straight for its own owner
-            appearBehind(annoyance, owner);
-        }
+        annoyances.put(brain.ownerId(), new Annoyance(brain, settings));
         if (task == null) {
             task = Bukkit.getScheduler().runTaskTimer(BattlePlugin.getInstance(), this::tick, 1L, 1L);
         }

@@ -27,7 +27,7 @@ import com.hfturay.battleplugin.shikigamiservice.ShikigamiSpec;
  * Every number comes from abilities.yml (SummonAnnoyance section), read when it is summoned.
  */
 @RequiresSettings({ "cooldown", "health", "hover-range", "move-speed", "retreat-speed", "orbit-speed", "look-angle",
-    "touch-range", "damage", "damage-interval-ticks", "catch-up-ticks", "lifetime-ticks", "max-active", "haunts-owner" })
+    "touch-range", "damage", "damage-interval-ticks", "catch-up-ticks", "lifetime-ticks", "max-active" })
 public class SummonAnnoyance extends Ability {
 
     public SummonAnnoyance(BattlePlayer owner) {
@@ -60,7 +60,7 @@ public class SummonAnnoyance extends Ability {
         BattlePlugin.getInstance().getAnnoyanceHelper().register(annoyance, new AnnoyanceHelper.Settings(
             setting("hover-range"), setting("move-speed"), setting("retreat-speed"), setting("orbit-speed"),
             setting("look-angle"), setting("touch-range"), setting("damage"), settingInt("damage-interval-ticks"),
-            settingInt("catch-up-ticks"), setting("haunts-owner") > 0));
+            settingInt("catch-up-ticks")));
         return Activation.USED;
     }
 
