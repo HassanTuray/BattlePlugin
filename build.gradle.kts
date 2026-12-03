@@ -59,6 +59,21 @@ tasks.register<Copy>("deployModels") {
         include("*.bbmodel")
     }
     into("$serverDir/plugins/BetterModel/models")
+
+    // With obfuscation on, BetterModel names each model's files in the pack by a number given out in the order it
+    // loads the models, so a pack built on one machine (other models, other order) draws the wrong skins on another
+    // (Mahoraga showed Pink!'s skin). Off, the files are named after the models, the same on every machine.
+    doLast {
+        val config = file("$serverDir/plugins/BetterModel/config.yml")
+        if (config.isFile) {
+            val text = config.readText()
+            val fixed = text.replace(Regex("(?m)^(\\s*use-obfuscation:\\s*)true\\b"), "$1false")
+            if (fixed != text) {
+                config.writeText(fixed)
+                println("BetterModel: turned use-obfuscation off (run /bettermodel reload)")
+            }
+        }
+    }
 }
 
 tasks.register<Copy>("deploy") {
