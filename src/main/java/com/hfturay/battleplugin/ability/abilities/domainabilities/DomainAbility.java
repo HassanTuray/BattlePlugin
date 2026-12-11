@@ -7,8 +7,10 @@ import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.domainservice.DomainService;
 
 /**
- * The shared rules of a domain expansion ability: it needs "chaos-cost" chaos (100 for a real domain; 0 skips the
- * requirement while testing), only one domain per player at a time, and casting empties the player's chaos bar.
+ * The shared rules of a domain expansion ability: it needs "chaos-cost" chaos (100 for a real domain), only one
+ * domain per player at a time, and casting empties the player's chaos bar. The chaos they had when they cast it
+ * decides any clash (see DomainService). It can be cast inside another player's domain: a domain's silence does not
+ * stop it (any other silence does).
  * A subclass says what its domain is like by building a Spec, and must list "chaos-cost" in @RequiresSettings.
  */
 public abstract class DomainAbility extends Ability {
@@ -34,10 +36,18 @@ public abstract class DomainAbility extends Ability {
         return null;
     }
 
+    /** A domain can be expanded inside someone else's domain: that domain's silence does not stop it. */
+    @Override
+    protected boolean silencedBy(Object source) {
+        return !(source instanceof DomainService.Domain);
+    }
+
     @Override
     protected Activation onActivate() {
         BattlePlugin plugin = BattlePlugin.getInstance();
-        if (!plugin.getDomainService().cast(owner.getPlayer(), buildSpec())) {
+        // the chaos they had at the moment of casting decides any clash
+        double chaos = plugin.getChaosService().get(owner.getPlayer().getUniqueId());
+        if (!plugin.getDomainService().cast(owner.getPlayer(), buildSpec(), chaos)) {
             return Activation.FAILED;
         }
         plugin.getChaosService().set(owner.getPlayer().getUniqueId(), 0);     // casting a domain empties the bar

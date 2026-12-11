@@ -41,6 +41,8 @@ public class BrainShikigami extends Shikigami {
     private LivingEntity target;
     private final int[] triggerReadyAt;
     private boolean takenOver = false;
+    /** A move of its own is driving the mob for now (the Mist Stalker's Despair ...): the brain waits. */
+    private boolean busy = false;
 
     public BrainShikigami(Mob mob, BattlePlayer owner, ShikigamiSpec spec) {
         super(mob, owner);
@@ -96,6 +98,23 @@ public class BrainShikigami extends Shikigami {
         mob().getPathfinder().stopPathfinding();
     }
 
+    /**
+     * While busy, something else drives the mob for a while (a special move): the brain stops choosing targets, moving,
+     * hitting and running its triggers, but still checks its despawn rules. Set it back to false to hand control back.
+     */
+    public void setBusy(boolean busy) {
+        this.busy = busy;
+        if (busy) {
+            pendingHitAt = -1;
+            pendingTarget = null;
+            mob().getPathfinder().stopPathfinding();
+        }
+    }
+
+    public boolean isBusy() {
+        return busy;
+    }
+
     @Override
     public void configureShikigami(Mob mob, BattlePlayer owner) {
         mob.customName(Component.text(spec.name(), NamedTextColor.GOLD).decorate(TextDecoration.BOLD));
@@ -141,7 +160,7 @@ public class BrainShikigami extends Shikigami {
                 return true;
             }
         }
-        if (takenOver) {
+        if (takenOver || busy) {
             return false;
         }
 

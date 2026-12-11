@@ -25,7 +25,7 @@ import com.hfturay.battleplugin.projectileservice.VirtualProjectile;
  * Every number comes from abilities.yml (JogaBonito section), read each time the ball is kicked.
  */
 @RequiresSettings({ "cooldown", "speed", "hitbox", "max-ticks", "gravity", "damage", "knockback", "lift", "stun-ticks",
-    "return-speed" })
+    "return-speed", "launch-height" })
 public class JogaBonito extends ProjectileAbility {
 
     private boolean out = false;       // the ball is flying or rolling back
@@ -48,9 +48,11 @@ public class JogaBonito extends ProjectileAbility {
         double gravity = setting("gravity");
         Player player = owner.getPlayer();
 
-        // from the feet (a little in front, so it does not start inside the caster), flying where they look
+        // from launch-height blocks above the feet (a little in front, so it does not start inside the caster),
+        // flying where they look
         Vector direction = player.getEyeLocation().getDirection();
-        Location start = player.getLocation().add(0, 0.3, 0).add(direction.clone().setY(0).normalize().multiply(0.6));
+        Location start = player.getLocation().add(0, setting("launch-height"), 0)
+            .add(direction.clone().setY(0).normalize().multiply(0.6));
 
         VirtualProjectile ball = new VirtualProjectile(
             start,

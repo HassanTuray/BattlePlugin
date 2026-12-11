@@ -32,7 +32,7 @@ import net.kyori.adventure.text.format.NamedTextColor;
 /**
  * Summons Pink!: a shikigami shaped like a normal player, wearing the pink skin (models/skins/pink.png). It follows its
  * owner and only joins the owner's own fight: its target is whoever the owner last hit or whoever last hurt the owner,
- * whichever happened more recently. Every bomb-interval-ticks it throws its white face bomb (PinkVisuals.BOMB; it goes
+ * whichever happened more recently. If there is neither, whoever last attacked Pink! itself is its target. Every bomb-interval-ticks it throws its white face bomb (PinkVisuals.BOMB; it goes
  * off with a white plus-shaped flash, see PinkBombCallback) at that target in a fast arc, and it punches the target
  * when close. With no target it throws nothing. It never strays more than guard-range from its owner, even
  * when its target is farther away (see GuardOwner).
@@ -158,9 +158,10 @@ public class SummonPink extends Ability {
             setting("attack-range"),
             Math.max(1, settingInt("attack-interval-ticks")),
             setting("target-range"),
-            // Only the owner's own fight: whoever they hit or whoever hurt them, whichever was more recent.
-            // Nobody else: when the owner is not fighting, Pink! has no target and throws nothing.
-            Targeting.ownersFight(settingInt("hit-memory-ticks")),
+            // The owner's own fight: whoever they hit or whoever hurt them, whichever was more recent.
+            // With no such target, whoever last hit Pink! itself. Otherwise nobody, and it throws nothing.
+            Targeting.ownersFight(settingInt("hit-memory-ticks"))
+                .orElse(Targeting.ownAttacker(settingInt("hit-memory-ticks"))),
             // Never strays more than guard-range from its owner, even with a target; the bombs reach the rest.
             new GuardOwner(setting("guard-range"), setting("follow-distance"), setting("leash-distance"), setting("speed")),
             List.of(

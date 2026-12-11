@@ -46,6 +46,7 @@ import net.kyori.adventure.title.Title;
  * duration-ticks. If the user is still alive when it runs out, Pink! sets it off: an explosion of explosion-power with a
  * huge white plus-shaped flash, which kills the user, the enemy and Pink! itself (and hurts anything else caught in it).
  * If the user dies first, or Pink! is killed, the bomb fizzles and everyone is let go.
+ * Logging off does not get anyone out of it: a pinned player who disconnects before it goes off dies on the spot.
  * Every number comes from abilities.yml (MichaelBomb section), read when it is used.
  */
 @RequiresSettings({ "cooldown", "chaos-cost", "range", "speed", "duration-ticks", "explosion-power", "break-blocks" })
@@ -63,6 +64,68 @@ public class MichaelBomb extends MaximumTechnique {
     private static final int MAX_FLY_TICKS = 100;
     /** The pinning outlasts the bomb by this much, in case the explosion comes a tick late. */
     private static final int PIN_SLACK = 20;
+
+    /** Every bomb that has not gone off or fizzled yet. */
+    private static final java.util.Set<Bomb> ACTIVE = new java.util.HashSet<>();
+
+    /**
+     * A pinned player (the user or the enemy) who disconnects before the bomb goes off dies there and then. Runs
+     * before everything else that reacts to leaving, so they are let go of the pin (their speed and jump back) before
+     * their player data is saved.
+     */
+    public static final class QuitListener implements org.bukkit.event.Listener {
+        @org.bukkit.event.EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
+        public void onQuit(org.bukkit.event.player.PlayerQuitEvent event) {
+            for (Bomb bomb : new java.util.ArrayList<>(ACTIVE)) {
+                bomb.leaving(event.getPlayer());
+            }
+        }
+
+        /** No bomb can be holding someone who has just joined: any pin they carry is left over, so it comes off. */
+        @org.bukkit.event.EventHandler
+        public void onJoin(org.bukkit.event.player.PlayerJoinEvent event) {
+            int removed = clearPins(event.getPlayer());
+            if (removed > 0) {
+                BattlePlugin.getInstance().getLogger().info("Took a leftover MichaelBomb pin off " + event.getPlayer().getName());
+            }
+        }
+    }
+
+    /**
+     * Takes every MichaelBomb pin off this player: out of any running bomb's hold, and any pin left saved on them from
+     * before (an older version did not take it off when they logged out, so they came back unable to move). The bomb
+     * itself carries on. Returns how many pin modifiers were taken off.
+     */
+    public static int clearPins(Player player) {
+        for (Bomb bomb : new java.util.ArrayList<>(ACTIVE)) {
+            if (bomb.pins.containsKey(player.getUniqueId())) {
+                bomb.unpin(player);
+            }
+        }
+        String namespace = BattlePlugin.getInstance().getName().toLowerCase(java.util.Locale.ROOT);
+        int removed = 0;
+        for (Attribute attribute : List.of(Attribute.GENERIC_MOVEMENT_SPEED, Attribute.GENERIC_JUMP_STRENGTH)) {
+            AttributeInstance instance = player.getAttribute(attribute);
+            if (instance == null) {
+                continue;
+            }
+            for (AttributeModifier modifier : new java.util.ArrayList<>(instance.getModifiers())) {
+                NamespacedKey key = modifier.getKey();
+                if (key.getNamespace().equals(namespace) && key.getKey().startsWith("michaelbomb_pin_")) {
+                    instance.removeModifier(modifier);
+                    removed++;
+                }
+            }
+        }
+        return removed;
+    }
+
+    /** Plugin stop: every bomb ends unexploded and lets go, so no one's zero speed is saved with them. */
+    public static void endAll() {
+        for (Bomb bomb : new java.util.ArrayList<>(ACTIVE)) {
+            bomb.end();
+        }
+    }
 
     public MichaelBomb(BattlePlayer owner) {
         super(owner);
@@ -121,6 +184,7 @@ public class MichaelBomb extends MaximumTechnique {
             int pinTicks = MAX_FLY_TICKS + fuse + PIN_SLACK;
             pin(user, pinTicks);
             pin(enemy, pinTicks);
+            ACTIVE.add(this);
 
             // the gigantic bomb floats over Pink!'s raised hands, Pink! hanging from it, until this is over
             bomb = BattlePlugin.getInstance().getVisualService().follow(owner, PinkVisuals.GIANT_BOMB, new VisualAnchor() {
@@ -216,8 +280,10 @@ public class MichaelBomb extends MaximumTechnique {
             end();
             center.getWorld().createExplosion(center, power, false, breakBlocks, mob);
             PlusFlash.at(center, power * FLASH_PER_POWER);
+            com.hfturay.battleplugin.combatservice.ImmunityService immunity = BattlePlugin.getInstance().getImmunityService();
             for (LivingEntity caught : List.of(user, enemy)) {
-                if (caught.isValid() && !caught.isDead()) {
+                // immunity (a water prison, a cutscene, a dome ...) saves them: the blast only kills who can be hurt
+                if (caught.isValid() && !caught.isDead() && !immunity.isImmune(caught) && !immunity.isUntargetable(caught)) {
                     caught.setHealth(0);
                 }
             }
@@ -240,10 +306,25 @@ public class MichaelBomb extends MaximumTechnique {
                 return;
             }
             over = true;
+            ACTIVE.remove(this);
             cancel();
             bomb.cancel();
             unpin(user);
             unpin(enemy);
+        }
+
+        /** This player is disconnecting. If they are one of the two pinned, they die and are let go of the pin. */
+        void leaving(Player player) {
+            if (over || !(player.equals(user) || player.equals(enemy))) {
+                return;
+            }
+            if (!player.isDead()) {
+                player.setHealth(0);
+            }
+            unpin(player);          // before their data is saved: no zero speed carried over to their next login
+            if (player.equals(user)) {
+                fizzle();           // no one is left to set it off; the enemy is let go
+            }
         }
 
         // ---- pinning ----
@@ -252,12 +333,15 @@ public class MichaelBomb extends MaximumTechnique {
          * Holds it where it stands: a stun that cancels every push, plus no walking speed and no jump (a stun alone
          * cannot stop a player from walking, since players move themselves).
          */
+        private final java.util.Map<java.util.UUID, Stun> pins = new java.util.HashMap<>();
+
         private void pin(LivingEntity entity, int ticks) {
             Stun stun = new Stun(entity, ticks);
             stun.lockX = true;
             stun.lockY = true;
             stun.lockZ = true;
             BattlePlugin.getInstance().getStunService().add(entity, stun);
+            pins.put(entity.getUniqueId(), stun);
             for (Attribute attribute : List.of(Attribute.GENERIC_MOVEMENT_SPEED, Attribute.GENERIC_JUMP_STRENGTH)) {
                 AttributeInstance instance = entity.getAttribute(attribute);
                 if (instance != null && instance.getModifier(pinKey) == null) {
@@ -267,7 +351,7 @@ public class MichaelBomb extends MaximumTechnique {
         }
 
         private void unpin(LivingEntity entity) {
-            BattlePlugin.getInstance().getStunService().removeStun(entity);
+            BattlePlugin.getInstance().getStunService().remove(pins.remove(entity.getUniqueId()));
             for (Attribute attribute : List.of(Attribute.GENERIC_MOVEMENT_SPEED, Attribute.GENERIC_JUMP_STRENGTH)) {
                 AttributeInstance instance = entity.getAttribute(attribute);
                 if (instance != null) {

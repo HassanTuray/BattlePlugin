@@ -60,10 +60,11 @@ public final class SeattleMistEffects implements Behavior {
 
     /**
      * The numbers. thickness: how thick the mist is during the domain (0 = none, 1 = the thickest the pack draws, where
-     * anything 10 blocks away is gone). affectsCaster: false leaves the caster seeing clearly. huntsCaster: true puts
-     * the caster in the draw for the chosen one too (for testing).
+     * anything 10 blocks away is gone). casterMist: how much of that mist the caster sees (0 = none, they see clearly, as
+     * in the cutscene too; 1 = the same as everyone; in between = that fraction of it). huntsCaster: true puts the
+     * caster in the draw for the chosen one too (for testing).
      */
-    public record Settings(double thickness, boolean affectsCaster, boolean huntsCaster) { }
+    public record Settings(double thickness, double casterMist, boolean huntsCaster) { }
 
     /**
      * Lets the Mist Stalker loose at a spot, hunting whoever the given supplier says is the chosen one right now
@@ -118,6 +119,12 @@ public final class SeattleMistEffects implements Behavior {
     private final Settings settings;
     private final StalkerMaker stalker;
 
+    /** Those caught can still use their abilities in the mist (the mist and the Stalker are the threat). */
+    @Override
+    public boolean silencesCaught() {
+        return false;
+    }
+
     private Domain domain;
     /** Everyone whose game currently has the mist switched on. */
     private final Set<UUID> misted = new HashSet<>();
@@ -158,8 +165,11 @@ public final class SeattleMistEffects implements Behavior {
             double thickness = Math.min(1.0, tick / (double) MIST_TICKS);
             scene.at(tick, ctx -> {
                 for (Player viewer : ctx.viewers()) {
-                    if (settings.affectsCaster() || domain == null || !viewer.getUniqueId().equals(domain.caster().getUniqueId())) {
-                        mist(viewer, ctx.cameraEntity(), thickness);
+                    boolean caster = domain != null && viewer.getUniqueId().equals(domain.caster().getUniqueId());
+                    // the caster sees the whole scene, with as much of the mist as casterMist says
+                    double seen = caster ? thickness * settings.casterMist() : thickness;
+                    if (seen > 0) {
+                        mist(viewer, ctx.cameraEntity(), seen);
                     }
                 }
             });
@@ -266,13 +276,18 @@ public final class SeattleMistEffects implements Behavior {
         showStalkerToChosen(d);
     }
 
-    /** Only a chosen player sees the stalker; it is hidden from every other player in the world (from all, if a mob is chosen). */
+    /**
+     * Only the chosen player and the caster (its owner, always) see the stalker; it is hidden from every other player
+     * in the world.
+     */
     private void showStalkerToChosen(Domain d) {
         if (released == null || !released.mob().isValid()) {
             return;
         }
+        UUID caster = d.caster().getUniqueId();
         for (Player player : d.world().getPlayers()) {
-            released.body().setVisibleTo(player, player.getUniqueId().equals(chosen));
+            UUID id = player.getUniqueId();
+            released.body().setVisibleTo(player, id.equals(chosen) || id.equals(caster));
         }
     }
 
@@ -285,7 +300,7 @@ public final class SeattleMistEffects implements Behavior {
 
     /**
      * During the domain: the chosen one (picked again if they are gone) and who can see the stalker; the mist over
-     * everyone in the dome (the caster too, if affects-caster), and off for anyone who left.
+     * everyone in the dome (the caster as much as casterMist says, none by default), and off for anyone who left.
      */
     @Override
     public void onTick(Domain d) {
@@ -300,11 +315,12 @@ public final class SeattleMistEffects implements Behavior {
         Set<UUID> inside = new HashSet<>();
         for (Player player : d.world().getPlayers()) {
             boolean caster = player.getUniqueId().equals(d.caster().getUniqueId());
-            if ((caster && !settings.affectsCaster()) || !isInDome(player)) {
+            double seen = caster ? settings.thickness() * settings.casterMist() : settings.thickness();
+            if (seen <= 0 || !isInDome(player)) {
                 continue;
             }
             inside.add(player.getUniqueId());
-            mist(player, player, settings.thickness());
+            mist(player, player, seen);
         }
         for (UUID id : misted) {
             Player player = Bukkit.getPlayer(id);

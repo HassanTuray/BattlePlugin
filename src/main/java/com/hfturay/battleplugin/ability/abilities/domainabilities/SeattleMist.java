@@ -18,6 +18,7 @@ import com.hfturay.battleplugin.ability.RequiresSettings;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.domainservice.DomainService;
 import com.hfturay.battleplugin.domainservice.seattlemist.SeattleMistEffects;
+import com.hfturay.battleplugin.domainservice.seattlemist.StalkerMoves;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
 import com.hfturay.battleplugin.shikigamiservice.DespawnRules;
 import com.hfturay.battleplugin.shikigamiservice.EndReactions;
@@ -37,14 +38,18 @@ import com.hfturay.battleplugin.shikigamiservice.TargetingStrategy;
  * one who can see it and hear its footsteps and screech; while a mob is chosen, no player can. When the chosen one is
  * gone, another is picked from whatever is left in the dome.
  *
- * For testing: the mist also covers the caster (affects-caster: 1), the caster can be the chosen one
+ * For testing: the mist can also cover the caster (caster-mist above 0), the caster can be the chosen one
  * (stalker-hunts-caster: 1; its strikes then hurt them too, which no other shikigami does to its own caster), and the
  * domain costs no chaos (chaos-cost: 0). Every number comes from abilities.yml (SeattleMist section), read when it is cast.
  */
 @RequiresSettings({ "cooldown", "chaos-cost", "radius", "thickness", "form-ticks", "duration-ticks",
-    "mist-thickness", "affects-caster", "stalker-hunts-caster",
+    "mist-thickness", "caster-mist", "stalker-hunts-caster",
     "health", "damage", "attack-range", "attack-interval-ticks", "attack-hit-delay-ticks",
-    "target-range", "follow-distance", "leash-distance", "speed" })
+    "target-range", "follow-distance", "leash-distance", "speed",
+    "despair-cooldown-ticks", "despair-chance", "despair-hoist-height", "despair-hold-ticks", "despair-damage",
+    "despair-pulse-ticks", "far-distance", "far-chance",
+    "doom-cooldown-ticks", "doom-movements", "doom-damage", "doom-pull", "doom-pull-growth", "doom-max-pull-ticks",
+    "dash-cooldown-ticks", "dash-speed", "dash-damage" })
 public class SeattleMist extends DomainAbility {
     /** The BetterModel model: plugins/BetterModel/models/mist_stalker.bbmodel (copied by deploy). */
     private static final String MODEL = "mist_stalker";
@@ -60,7 +65,7 @@ public class SeattleMist extends DomainAbility {
     @Override
     protected DomainService.Spec buildSpec() {
         SeattleMistEffects.Settings settings = new SeattleMistEffects.Settings(
-            Math.max(0, Math.min(1, setting("mist-thickness"))), setting("affects-caster") > 0,
+            Math.max(0, Math.min(1, setting("mist-thickness"))), Math.max(0, Math.min(1, setting("caster-mist"))),
             setting("stalker-hunts-caster") > 0);
         SeattleMistEffects effects = new SeattleMistEffects(settings, this::releaseStalker);
         double radius = setting("radius");
@@ -75,8 +80,9 @@ public class SeattleMist extends DomainAbility {
      * something kills it first).
      */
     private BrainShikigami releaseStalker(Location where, Supplier<LivingEntity> chosen) {
+        StalkerMoves moves = new StalkerMoves(moveSettings(), where, setting("radius") - setting("thickness"));
         Zombie zombie = where.getWorld().spawn(where, Zombie.class);
-        BrainShikigami stalker = new BrainShikigami(zombie, owner, stalkerSpec(chosen));
+        BrainShikigami stalker = new BrainShikigami(zombie, owner, stalkerSpec(chosen, moves));
         BattlePlugin.getInstance().getShikigamiService().add(stalker);
         return stalker;
     }
@@ -96,7 +102,18 @@ public class SeattleMist extends DomainAbility {
         }
     }
 
-    private ShikigamiSpec stalkerSpec(Supplier<LivingEntity> chosen) {
+    /** Its three moves (Despair, Impending Doom, Darkness Dash): see StalkerMoves. */
+    private StalkerMoves.Settings moveSettings() {
+        return new StalkerMoves.Settings(
+            settingInt("despair-cooldown-ticks"), setting("despair-chance"), setting("despair-hoist-height"),
+            settingInt("despair-hold-ticks"), setting("despair-damage"), settingInt("despair-pulse-ticks"),
+            setting("far-distance"), setting("far-chance"),
+            settingInt("doom-cooldown-ticks"), settingInt("doom-movements"), setting("doom-damage"), setting("doom-pull"),
+            setting("doom-pull-growth"), settingInt("doom-max-pull-ticks"),
+            settingInt("dash-cooldown-ticks"), setting("dash-speed"), setting("dash-damage"));
+    }
+
+    private ShikigamiSpec stalkerSpec(Supplier<LivingEntity> chosen, StalkerMoves moves) {
         return new ShikigamiSpec(
             "Mist Stalker",
             setting("health"),
@@ -118,7 +135,9 @@ public class SeattleMist extends DomainAbility {
                     self -> self.mob().getPathfinder().hasPath(),
                     STEP_TICKS,
                     self -> toChosen(chosen, self, Sound.ENTITY_SPIDER_STEP, 1.0f,
-                        0.65f + ThreadLocalRandom.current().nextFloat() * 0.2f))),
+                        0.65f + ThreadLocalRandom.current().nextFloat() * 0.2f)),
+                // Despair up close, Impending Doom or Darkness Dash when its prey gets too far away
+                moves.trigger()),
             mob -> {
                 if (!(mob instanceof Zombie zombie)) {
                     return;

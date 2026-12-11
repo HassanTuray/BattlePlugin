@@ -5,7 +5,7 @@ player:
   # Max health every player gets (20 = ten hearts). Allowed: 2 to 1024.
   base-health: 40
   # Food level players are kept at, because hunger is disabled. Allowed: 0 to 20.
-  food-level: 16
+  food-level: 14
 
 # The resource pack with the shikigami model textures (BetterModel). Players are sent it when they join.
 # url must be a direct download of the zip. The plugin downloads it itself to work out its hash, so after the zip
@@ -31,4 +31,4 @@ chaos:
   kill-gain: 10
   death-loss: 15
   # false = only damage to players counts, so hitting mobs cannot farm chaos (true for testing)
-  count-non-player-damage: true
+  count-non-player-damage: false

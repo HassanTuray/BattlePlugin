@@ -147,6 +147,28 @@ public final class AbilityLoadout {
         return removed;
     }
 
+    /** Removes this one ability (not others of its class). Returns true if it was there. */
+    public boolean remove(Ability ability) {
+        for (AbilitySlot slot : AbilitySlot.values()) {
+            ArrayList<Ability> list = abilities.get(slot);
+            int i = list.indexOf(ability);
+            if (i < 0) {
+                continue;
+            }
+            list.remove(i);
+            int current = selected.get(slot);
+            if (i < current) {
+                selected.put(slot, current - 1);
+            }
+            if (selected.get(slot) >= list.size()) {
+                selected.put(slot, 0);
+            }
+            ability.cancel();
+            return true;
+        }
+        return false;
+    }
+
     /** Removes everything and resets the selections. Returns how many abilities were removed. */
     public int clear() {
         int count = 0;

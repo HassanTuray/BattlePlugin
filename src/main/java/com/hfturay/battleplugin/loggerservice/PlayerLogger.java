@@ -33,7 +33,15 @@ public class PlayerLogger implements Listener {
 
     @EventHandler
     public void onPlayerJoin(PlayerJoinEvent e) {
-        register(e.getPlayer());
+        Player player = e.getPlayer();
+        register(player);
+        // and again once they are fully in, so nothing that runs as they log in leaves them with full food
+        BattlePlugin plugin = BattlePlugin.getInstance();
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (player.isOnline()) {
+                applyVitals(player);
+            }
+        });
     }
 
     /**
@@ -89,11 +97,16 @@ public class PlayerLogger implements Listener {
         Player bukkitPlayer = e.getPlayer();
         applyVitals(bukkitPlayer);
 
-        // Ability items do not drop on death, so hand them back (a tick later, once the respawn has finished).
+        // A tick later, once the respawn has finished: the game refills food to full as it respawns someone, so the
+        // food level is set again; and ability items do not drop on death, so they are handed back.
         BattlePlugin plugin = BattlePlugin.getInstance();
         plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (!bukkitPlayer.isOnline()) {
+                return;
+            }
+            applyVitals(bukkitPlayer);
             BattlePlayer battlePlayer = players.get(bukkitPlayer.getUniqueId());
-            if (battlePlayer != null && bukkitPlayer.isOnline()) {
+            if (battlePlayer != null) {
                 giveAbilityItems(battlePlayer);
             }
         });

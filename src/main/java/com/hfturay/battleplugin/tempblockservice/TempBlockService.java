@@ -52,6 +52,13 @@ public final class TempBlockService {
     /** Originals from a previous run whose world was not loaded yet. Kept in the journal until they can be restored. */
     private final Map<BlockPos, BlockData> stale = new LinkedHashMap<>();
     private boolean dirty = false;
+    /** Told about every set of positions put back (see SuffocationGuard). Nothing by default, so tests need no server. */
+    private java.util.function.Consumer<Collection<BlockPos>> onRestored = positions -> { };
+
+    /** Who to tell whenever a set's blocks are put back (the server lifts players out of them). */
+    public void onRestored(java.util.function.Consumer<Collection<BlockPos>> listener) {
+        this.onRestored = listener == null ? positions -> { } : listener;
+    }
 
     public TempBlockService(Blocks blocks, TempBlockJournal journal, IntSupplier clock, Logger logger) {
         this.blocks = blocks;
@@ -95,6 +102,11 @@ public final class TempBlockService {
                 if (cell == null) {
                     BlockData original = blocks.capture(pos);
                     if (original == null) {
+                        continue;
+                    }
+                    // Barrier blocks are walls no move may open (the arena's edge): never cleared or replaced. A dome
+                    // that overlaps one just has an invisible, still solid, gap there.
+                    if (original.getMaterial() == org.bukkit.Material.BARRIER) {
                         continue;
                     }
                     cell = new Cell(original);
@@ -151,6 +163,11 @@ public final class TempBlockService {
             }
         }
         dirty = true;
+        try {
+            onRestored.accept(group.positions);
+        } catch (RuntimeException e) {
+            logger.log(Level.WARNING, "Could not check for players caught in restored blocks", e);
+        }
     }
 
     /** True if a temporary block is at this position right now. */

@@ -31,13 +31,16 @@ import net.kyori.adventure.text.format.NamedTextColor;
  * Testing commands for loading and removing abilities.
  *
  *   /load [skill] [player]          put a skill on the item it belongs to (any number per item)
+ *   /load [element] [player]        give every ability of an element (water, earth, fire, air)
  *   /load [player1] [player2]       give player2 every ability player1 has
  *   /remove [skill] [player]        take a skill off a player
+ *   /remove [element] [player]      take off every ability of an element
  *   /remove [player1] [player2]     take off player2 every ability that player1 has
  *   /clearabilities [player]        take off everything
  *   /clearcooldowns [player]        make every ability usable right now (no player = yourself)
+ *   /clearstuns [player]            end every stun on a player and free them from a MichaelBomb pin
  *
- * For /load and /remove the first word is read as a skill if it is one, otherwise as a player.
+ * For /load and /remove the first word is read as an element if it is one, then as a skill, otherwise as a player.
  * "me" stands for yourself in any player slot. Skill names ignore case, spaces and punctuation.
  */
 public final class AbilityCommands implements CommandExecutor, TabCompleter {
@@ -54,8 +57,8 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
         Ability create(Class<? extends Ability> type, BattlePlayer owner);
     }
 
-    private static final String LOAD_USAGE = "/load <skill> <player>   or   /load <fromPlayer> <toPlayer>";
-    private static final String REMOVE_USAGE = "/remove <skill> <player>   or   /remove <player1> <player2>";
+    private static final String LOAD_USAGE = "/load <skill|element> <player>   or   /load <fromPlayer> <toPlayer>";
+    private static final String REMOVE_USAGE = "/remove <skill|element> <player>   or   /remove <player1> <player2>";
     private static final String CLEAR_USAGE = "/clearabilities <player> [attack|mobility|buff|elemental|shikigami|domain]   (no item = everything)";
 
     private final PlayerResolver players;
@@ -112,6 +115,7 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
                 case "remove" -> remove(sender, args);
                 case "clearabilities" -> clear(sender, args);
                 case "clearcooldowns" -> clearCooldowns(sender, args);
+                case "clearstuns" -> clearStuns(sender, args);
                 default -> {
                     return false;
                 }
@@ -130,6 +134,12 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
     private void load(CommandSender sender, String[] args) {
         if (args.length != 2) {
             usage(sender, LOAD_USAGE);
+            return;
+        }
+
+        List<Class<? extends Ability>> element = Elements.of(args[0]);
+        if (element != null) {
+            loadElement(sender, args[0].toLowerCase(Locale.ROOT), element, requirePlayer(sender, args[1]));
             return;
         }
 
@@ -210,6 +220,12 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
     private void remove(CommandSender sender, String[] args) {
         if (args.length != 2) {
             usage(sender, REMOVE_USAGE);
+            return;
+        }
+
+        List<Class<? extends Ability>> element = Elements.of(args[0]);
+        if (element != null) {
+            removeElement(sender, args[0].toLowerCase(Locale.ROOT), element, requirePlayer(sender, args[1]));
             return;
         }
 
@@ -306,6 +322,44 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
         }
     }
 
+    // ---- elements (part of /load and /remove) ----
+
+    /** /load <element> <player>: every ability of that element the player does not have yet, on the elemental item. */
+    private void loadElement(CommandSender sender, String element, List<Class<? extends Ability>> parts, BattlePlayer target) {
+        List<String> added = new ArrayList<>();
+        for (Class<? extends Ability> type : parts) {
+            if (target.getLoadout().find(type) == null) {
+                Ability ability = creator.create(type, target);
+                target.getLoadout().add(AbilitySlot.ELEMENTAL, ability);
+                added.add(ability.getDisplayName());
+            }
+        }
+        if (added.isEmpty()) {
+            error(sender, name(target) + " already has all of " + element + ".");
+            return;
+        }
+        afterChange.accept(target);
+        ok(sender, "Gave " + name(target) + " the " + element + " element: " + String.join(", ", added) + ".");
+        tell(sender, target, "You were given the " + element + " element: " + String.join(", ", added) + ".");
+    }
+
+    /** /remove <element> <player>: every ability of that element. */
+    private void removeElement(CommandSender sender, String element, List<Class<? extends Ability>> parts, BattlePlayer target) {
+        List<String> removed = new ArrayList<>();
+        for (Class<? extends Ability> type : parts) {
+            for (Ability ability : target.getLoadout().remove(type)) {
+                removed.add(ability.getDisplayName());
+            }
+        }
+        if (removed.isEmpty()) {
+            error(sender, name(target) + " does not have any of " + element + ".");
+            return;
+        }
+        afterChange.accept(target);
+        ok(sender, "Took the " + element + " element from " + name(target) + ": " + String.join(", ", removed) + ".");
+        tell(sender, target, "The " + element + " element was taken from you: " + String.join(", ", removed) + ".");
+    }
+
     // ---- /clearcooldowns ----
 
     private void clearCooldowns(CommandSender sender, String[] args) {
@@ -325,6 +379,33 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
         }
     }
 
+    // ---- /clearstuns ----
+
+    /**
+     * Frees a player: every stun on them ends, and any MichaelBomb pin (its zero speed and jump, including one left
+     * saved on them from before) comes off.
+     */
+    private void clearStuns(CommandSender sender, String[] args) {
+        if (args.length > 1) {
+            usage(sender, "/clearstuns [player]   (no player = yourself)");
+            return;
+        }
+
+        BattlePlayer target = requirePlayer(sender, args.length == 0 ? "me" : args[0]);
+        Player player = target.getPlayer();
+        com.hfturay.battleplugin.stunservice.StunService stuns = BattlePlugin.getInstance().getStunService();
+        boolean wasStunned = stuns.isStunned(player);
+        stuns.clear(player.getUniqueId());
+        int pins = com.hfturay.battleplugin.ability.abilities.shikigamiabilities.MichaelBomb.clearPins(player);
+
+        if (!wasStunned && pins == 0) {
+            ok(sender, name(target) + " was not stunned.");
+            return;
+        }
+        ok(sender, "Cleared the stuns on " + name(target) + (pins > 0 ? " (and a MichaelBomb pin)" : "") + ".");
+        tell(sender, target, "You can move again.");
+    }
+
     // ---- tab completion ----
 
     @Override
@@ -337,6 +418,7 @@ public final class AbilityCommands implements CommandExecutor, TabCompleter {
 
         if (args.length == 1) {
             if (takesSkill) {
+                options.addAll(Elements.names());
                 options.addAll(AbilityRegistry.loadableKeys());
             }
             offerPlayers = true;

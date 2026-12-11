@@ -17,6 +17,16 @@ public class PharahRocket extends ProjectileAbility {
         this.particles = AliParticles.PHARAH_ROCKET_FLAME;
     }
 
+    /** A Pharah rocket fired from anywhere (the Funhouse fires them from its platform). Add it to the ProjectileService. */
+    public static VirtualProjectile rocket(org.bukkit.Location from, org.bukkit.util.Vector direction, double speed,
+                                           int maxTicks, BattlePlayer owner, double hitbox, double radius, double damage,
+                                           double horizForce, double lift) {
+        VirtualProjectile rocket = new VirtualProjectile(from, direction, speed, maxTicks, owner, hitbox,
+            new PharahRocketCallback(radius, damage, horizForce, lift), AliParticles.PHARAH_ROCKET_FLAME);
+        rocket.setVisual(AliVisuals.PHARAH_ROCKET_BODY);
+        return rocket;
+    }
+
     @Override
     protected Activation onActivate() {
         VirtualProjectile virtualProjectile = new VirtualProjectile (

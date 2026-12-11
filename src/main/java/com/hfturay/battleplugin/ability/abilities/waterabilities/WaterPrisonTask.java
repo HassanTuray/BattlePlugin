@@ -51,6 +51,8 @@ final class WaterPrisonTask extends ScheduledAbilityTask {
     private final List<TempBlocks> trail = new ArrayList<>();
     private TempBlocks water;
     private boolean stunApplied = false;
+    private Stun hold;
+    private com.hfturay.battleplugin.combatservice.PotionGrant waterBreathing;
 
     WaterPrisonTask(BattlePlayer owner, Ability ability, Entity target, Settings settings) {
         // The duration is only a backstop: the task ends itself when the prison ends.
@@ -128,9 +130,9 @@ final class WaterPrisonTask extends ScheduledAbilityTask {
         BattlePlugin plugin = BattlePlugin.getInstance();
         int total = settings.popTicks() + settings.heldTicks() + 2;
 
-        plugin.getImmunityService().grant(target, total);
-        plugin.getImmunityService().grantUntargetable(target, total);
-        plugin.getSilenceService().silence(target.getUniqueId(), total);
+        plugin.getImmunityService().grant(target, total, this);
+        plugin.getImmunityService().grantUntargetable(target, total, this);
+        plugin.getSilenceService().silence(target.getUniqueId(), total, this);   // silenced from the hit until it lets go
 
         Knockback.set(target, new Vector(0, settings.popLift(), 0));
         plugin.getParticleService().burst(owner, WaterParticles.PRISON_HIT, at);
@@ -148,7 +150,7 @@ final class WaterPrisonTask extends ScheduledAbilityTask {
             (int) Math.floor(at.getY() + target.getHeight() / 2), at.getBlockZ(), settings.cubeSize());
         water = plugin.getTempBlockService().place(cube, Material.WATER.createBlockData(), settings.heldTicks());
 
-        Stun hold = new Stun(target, settings.heldTicks());
+        hold = new Stun(target, settings.heldTicks());
         hold.lockX = true;
         hold.lockY = true;
         hold.lockZ = true;
@@ -159,7 +161,8 @@ final class WaterPrisonTask extends ScheduledAbilityTask {
 
         if (target instanceof LivingEntity living) {
             // Underwater for the whole prison would otherwise drown them (and the status ends with the prison).
-            living.addPotionEffect(new PotionEffect(PotionEffectType.WATER_BREATHING, settings.heldTicks() + 10, 0, false, false, false));
+            waterBreathing = com.hfturay.battleplugin.combatservice.PotionGrant.give(living,
+                new PotionEffect(PotionEffectType.WATER_BREATHING, settings.heldTicks() + 10, 0, false, false, false));
         }
 
         plugin.getParticleService().burst(owner, WaterParticles.PRISON_FORM, at.clone().add(0, target.getHeight() / 2, 0));
@@ -192,15 +195,16 @@ final class WaterPrisonTask extends ScheduledAbilityTask {
             water.remove();
         }
         if (stunApplied) {
-            plugin.getStunService().removeStun(target);
+            plugin.getStunService().remove(hold);          // only the prison's own stun
         }
-        if (target instanceof LivingEntity living) {
-            living.removePotionEffect(PotionEffectType.WATER_BREATHING);
+        if (waterBreathing != null) {
+            waterBreathing.take();
         }
 
         if (early && wasHeld) {
-            plugin.getImmunityService().clearAll(target.getUniqueId());
-            plugin.getSilenceService().clear(target.getUniqueId());
+            // only what the prison gave: a longer silence or immunity from anything else carries on
+            plugin.getImmunityService().release(target.getUniqueId(), this);
+            plugin.getSilenceService().release(target.getUniqueId(), this);
         }
         if (wasHeld && target.isValid()) {
             plugin.getFallImmunityService().grantFallImmunity(target);    // the drop out of the air must not hurt

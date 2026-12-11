@@ -36,6 +36,18 @@ public class AnthraxZombie extends Shikigami {
         configureShikigami(shikigami, owner);
     }
 
+    /** A plain zombie would go for the nearest player, the one who threw the package too: never its caster. */
+    @Override
+    public boolean mayTarget(org.bukkit.entity.Entity entity) {
+        return !entity.getUniqueId().equals(getOwner().getPlayer().getUniqueId());
+    }
+
+    /** Zombies from a thrown package never stop the caster summoning their real shikigami. */
+    @Override
+    public boolean countsTowardLimit() {
+        return false;
+    }
+
     @Override
     public boolean tick() {
         ticksRemaining--;

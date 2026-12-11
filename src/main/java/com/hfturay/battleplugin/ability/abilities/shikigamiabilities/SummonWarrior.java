@@ -21,7 +21,6 @@ import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.MajesticDestroyerFlame;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
 import com.hfturay.battleplugin.shikigamiservice.DespawnRules;
-import com.hfturay.battleplugin.shikigamiservice.EndReactions;
 import com.hfturay.battleplugin.shikigamiservice.FollowAndChase;
 import com.hfturay.battleplugin.shikigamiservice.ShikigamiSpec;
 import com.hfturay.battleplugin.shikigamiservice.ShikigamiTrigger;
@@ -67,7 +66,8 @@ public class SummonWarrior extends Ability {
         Zombie zombie = where.getWorld().spawn(where, Zombie.class);
         BrainShikigami warrior = new BrainShikigami(zombie, owner, spec());
         BattlePlugin.getInstance().getShikigamiService().add(warrior);
-        return Activation.USED;
+        // The cooldown starts when it is gone (its end reaction), not now.
+        return Activation.USED_NO_COOLDOWN;
     }
 
     /** Aims at the current target from the warrior's own body and fires, as a player would. */
@@ -104,7 +104,7 @@ public class SummonWarrior extends Ability {
                 DespawnRules.inactivity(settingInt("idle-ticks")),
                 DespawnRules.ownerDied(),
                 DespawnRules.ownerOffline()),
-            EndReactions.none(),
+            (self, reason) -> startCooldown(),
             List.of(
                 // Casts Majestic Destroyer Flame, with the owner's own numbers from abilities.yml, whenever its target
                 // is within the blast's range, then waits flame-interval-ticks.

@@ -58,13 +58,13 @@ CheeseSandwichAndTangerines:
 # ---- Muhammad ----
 
 PipeBomb:
-  cooldown: 7
+  cooldown: 18
   speed: 2.0
   max-ticks: 200         # 200 ticks = 10 seconds of flight
   hitbox: 0.7
   gravity: 0.03          # how much the bomb drops every tick (0 = flies straight)
   radius: 6              # blast size
-  damage: 4
+  damage: 8
   knockback: 1.2         # push away from the blast, in all directions
 
 AnthraxPackage:
@@ -90,13 +90,13 @@ AnthraxPackage:
   zombie-resistance: 3   # their damage resistance level
 
 MeltdownOfWaves:
-  cooldown: 8
+  cooldown: 6
   speed: 0.6             # how fast the wave travels
   max-ticks: 100
-  hitbox: 3              # how far from the wave's path a target is still caught
+  hitbox: 5              # how far from the wave's path a target is still caught
   damage: 1              # dealt EVERY tick a target is in the wave
   lift: 0.05             # small upward push so targets slide instead of dragging
-  silence-ticks: 30      # a player in the wave cannot use abilities for 1.5s after the last contact
+  silence-ticks: 30      # NO LONGER USED: the wave does not silence. Only kept for the plugin version before; safe to delete
   # The push follows the wave: it tries to keep every target this far ahead of the wave's middle.
   front-offset: 1.0      # where targets are held, in blocks ahead of the wave's middle
   back-reach: 1.5        # a target further behind the middle than this has been passed and is let go
@@ -122,7 +122,7 @@ RevolutionarySpirit:
 # ---- Elemental item (blaze rod) ----
 
 WaterPrison:
-  cooldown: 10
+  cooldown: 20
   range: 10              # entities within this many blocks of you each get a water block sent after them
   speed: 2.0             # blocks per tick the water block homes in at
   hitbox: 1.0            # how close counts as a hit
@@ -144,17 +144,46 @@ WaterBarrage:
   trail-ticks: 3         # how long the water a blast leaves behind it stays before it is removed
   turn-rate: 0.15        # how sharply a blast bends toward where you look each tick (0 = straight line, 1 = snaps to your aim)
 
+# Water's natural disaster (elemental item): a curling wave of real water that rolls the way you face, then crashes.
+Tsunami:
+  cooldown: 0
+  chaos-cost: 25              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  width: 30                   # how wide the wave is (blocks)
+  height: 15                  # how tall it is at the crest
+  depth: 10                   # how thick it is, front to back
+  travel: 25                  # how many blocks it rolls before crashing
+  ticks-per-block: 2          # its speed: ticks to move one block (2 = 10 blocks a second, bigger = slower)
+  damage: 1                   # health points each time (1 = half a heart)
+  damage-interval-ticks: 20   # how often it hurts someone in the water (20 = every second)
+  push: 0.45                  # how hard the water carries people along (blocks per tick, 0 = no push)
+
 # ---- Earth ----
 
+# Earth's natural disaster (elemental item): jagged spikes burst from the ground, spreading out from you.
+Earthquake:
+  cooldown: 30
+  chaos-cost: 25              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  radius: 30                  # how far out it reaches (blocks)
+  damage: 10                  # health points, once, to everyone it reaches (10 = 5 hearts)
+  height: 5                   # it reaches anyone no more than this far off the ground (and anyone below you)
+  spread-ticks: 30            # how long it takes to spread to the edge (40 = 2 seconds)
+  duration-ticks: 60          # how long each spike stands before it is cleared (60 = 3 seconds)
+  spike-height: 7             # the tallest a spike grows (blocks)
+  spike-spacing: 5            # blocks between spikes (smaller = more of them)
+  shake: 3                    # how hard the screens of people caught in it shake: degrees the view jolts (0 = none, 1 mild, 6 violent, most 20)
+  caster-shake: 0             # the same for your own screen (0 = yours does not shake)
+  knockback: 2              # how far it flings people back, away from you (blocks per tick of push, 0 = none)
+  lift: 1.3                   # how high it flings them (0.5 = about 1.5 blocks, 0.9 = about 4.5, 1.2 = about 7)
+
 EarthDome:
-  cooldown: 10
+  cooldown: 30
   radius: 10             # radius of the dome, in blocks (the top half of a sphere, centred on your feet)
   thickness: 1.5         # how thick the wall is, in blocks (below about 1.5 can leave diagonal gaps)
   duration-ticks: 300    # how long the dome stands (300 = 15 seconds)
   resistance-amplifier: 0  # resistance level for the caster while inside (0 = Resistance I, 1 = Resistance II)
 
 StubbornEarth:
-  cooldown: 10
+  cooldown: 25
   duration-ticks: 200    # how long the effect lasts (200 = 10 seconds)
   resistance-amplifier: 3  # the caster's resistance level (0 = Resistance I, so 3 = Resistance IV)
   slow-amplifier: 2      # the caster's slowness level (0 = Slowness I, so 2 = Slowness III)
@@ -164,7 +193,7 @@ StubbornEarth:
 # ---- Fire ----
 
 BlastOff:
-  cooldown: 10
+  cooldown: 15
   duration-ticks: 60     # how long you fly, held in the flying pose (60 = 3 seconds)
   speed: 1.0             # blocks per tick you are pushed along where you look (1.0 = 20 blocks a second)
   launch-lift: 0.8       # upward speed for the first few ticks so you leave the ground
@@ -188,7 +217,7 @@ MajesticDestroyerFlame:
 # ---- Air ----
 
 AirDome:
-  cooldown: 10
+  cooldown: 20
   duration-ticks: 100    # how long the dome stands (100 = 5 seconds)
   radius: 5              # radius of the dome around you, in blocks
   damage: 1              # health points each time the dome hits someone (1 = half a heart)
@@ -199,7 +228,7 @@ AirDome:
   count: 60              # puffs of wind drawn per tick (more = denser dome, more particle load)
 
 SonicBoom:
-  cooldown: 10
+  cooldown: 12
   damage: 6              # health points of the hit (6 = three hearts)
   speed: 3.0             # blocks per tick the blast flies
   hitbox: 1.0            # radius of the blast, in blocks (how close to a player counts as a hit)
@@ -210,12 +239,12 @@ SonicBoom:
 # ---- Generic kit ----
 
 Brick:
-  cooldown: 1
+  cooldown: 0.5
   speed: 2               # blocks per tick
   hitbox: 1              # how close to a player counts as a hit
   max-ticks: 100         # how long it flies before it disappears
   gravity: 0.01          # blocks it drops every tick
-  damage: 3              # health points (2 = one heart)
+  damage: 2              # health points (2 = one heart)
 
 Leap:
   cooldown: 10
@@ -249,7 +278,7 @@ Homebrew:
   radius: 5              # splash radius where it lands, in blocks
 
 LandMine:
-  cooldown: 8
+  cooldown: 5
   range: 5               # how far away you can plant it, looking at a block
   radius: 5              # how close someone must come to set it off, and how far the blast reaches
   duration-ticks: 100    # how long it stays armed (100 = 5 seconds)
@@ -318,7 +347,7 @@ TheAscended:
 # Right-click the rod to cycle shikigami, left-click to summon the selected one.
 # Numbers are read when the shikigami is summoned, so /kits reload applies to the next one.
 SummonWarrior:
-  cooldown: 10
+  cooldown: 60
   health: 20                  # its health points (2 = one heart)
   damage: 4                   # health points per hit (4 = 2 hearts)
   attack-range: 1.5           # how close it must be to hit (blocks, edge to edge)
@@ -336,13 +365,14 @@ SummonWarrior:
 
 # ---- Guy (shikigami item): a small floating AI helper (guy.bbmodel) that follows you and fights ----
 SummonGuy:
-  cooldown: 10
+  cooldown: 60
   health: 20                  # its health points (2 = one heart)
   damage: 1                   # damage of the bump (1 = half a heart)
   knockback: 0.5              # sideways shove in a random direction
   lift: 0.4                   # how far up the bump throws them
   dash-speed: 1.5             # blocks per tick on the way to the target
-  dash-delay-ticks: 1         # how long after you hit something Guy sets off (1 tick = the soonest it can be)
+  dash-delay-ticks: 1         # how long after someone hurts you Guy sets off (1 tick = the soonest it can be)
+  strike-cooldown-ticks: 40   # after a strike he stays by you this long before he will go for anyone again (40 = 2 seconds)
   hit-memory-ticks: 40        # if Guy cannot reach the target in this long, he gives up and returns to you anyway
   hover-height: 1.6           # how many blocks above you he floats
   hover-behind: 1.6           # how many blocks behind you he floats
@@ -356,7 +386,7 @@ SummonGuy:
 
 # ---- Pink! (shikigami item): a player-shaped fighter in the pink skin (pink.bbmodel) that follows you and fights ----
 SummonPink:
-  cooldown: 10
+  cooldown: 60
   health: 20                  # its health points (2 = one heart)
   damage: 3                   # health points per punch (3 = a heart and a half)
   attack-range: 1.5           # how close it must be to hit (blocks, edge to edge)
@@ -383,14 +413,15 @@ SummonPink:
 # ---- Annoyance (shikigami item): a see-through puff of cloud (faint white wisps) that haunts whoever you hurt ----
 # Like the Bracken: it creeps up behind them while they are not looking and backs away while they stare at it.
 SummonAnnoyance:
-  cooldown: 15
+  cooldown: 60
   health: 20                  # its health points (2 = one heart)
-  hover-range: 7              # it starts this far behind its victim, backs away to here when stared at, and never lets them get farther for long
-  move-speed: 0.25            # how fast it creeps (blocks per tick; 0.25 is a little slower than sprinting, so running shakes it off for a while)
+  hover-range: 8              # it starts this far behind its victim, backs away to here when stared at, and never lets them get farther for long
+  move-speed: 0.75            # how fast it creeps (blocks per tick; 0.25 is a little slower than sprinting, so running shakes it off for a while)
   retreat-speed: 0.45         # how fast it backs away while being looked at
   orbit-speed: 6              # how fast it swings round towards their back while unseen (degrees per tick)
   look-angle: 25              # they are looking at it if it is within this many degrees of where they look (and nothing is in between)
-  touch-range: 0.5            # this close to them (blocks) and it hurts them
+  touch-range: 1.2            # this close to them (blocks, edge to edge) and it hurts them (never less than min-distance + 0.1)
+  min-distance: 1.0           # it never gets closer to them than this (blocks, edge to edge), so it cannot block their swings and casts
   damage: 1                   # health points each time (1 = half a heart)
   damage-interval-ticks: 20   # how often it hurts them while that close (20 = every second)
   catch-up-ticks: 60          # if they got farther than hover-range, it reappears behind them this often (60 = every 3 seconds)
@@ -416,7 +447,7 @@ EndIt:
 # Damascus Slash. A fast vertical sword slash (a white crescent) that flies straight; whoever it hits is launched
 # straight up.
 DamascusSlash:
-  cooldown: 10
+  cooldown: 7
   speed: 2.0             # blocks per tick (2.0 = 40 blocks a second)
   max-ticks: 15          # how long it flies before it fades (15 ticks at 2.0 = 30 blocks)
   hitbox: 1.2            # how close it must pass to someone to hit them
@@ -471,25 +502,43 @@ TitansWrath:
 # It hunts one chosen living thing in the dome (player or mob); a chosen player alone can see and hear it. When the
 # chosen one is gone, another is picked from whatever is left.
 SeattleMist:
-  cooldown: 5
-  chaos-cost: 0               # chaos needed to cast it (100 for the real thing; 0 while testing)
+  cooldown: 60
+  chaos-cost: 100             # chaos needed to cast it; casting empties the bar
   radius: 20                  # radius of the dome, in blocks
   thickness: 2                # how thick its wall is
   form-ticks: 40              # how long the dome takes to close (40 = 2 seconds)
   duration-ticks: 900         # how long the domain lasts after the cutscene (900 = 45 seconds)
   mist-thickness: 0.7         # how thick the mist is during the domain: 0 = none, 1 = the thickest (gone at 10 blocks; 0.7 = about 14)
-  affects-caster: 1           # 1 = the mist covers you too (for testing); 0 = you see through it
-  stalker-hunts-caster: 1     # 1 = you can be the chosen one too, and its strikes hurt you (for testing); 0 = only others
+  caster-mist: 0.5              # how much of the mist you (the caster) see: 0 = none, 1 = as much as everyone else, 0.5 = half. You still see the whole cutscene
+  stalker-hunts-caster: 0     # 1 = you can be the chosen one too, and its strikes hurt you (for testing); 0 = only others
   # the Mist Stalker
-  health: 40                  # its health points (2 = one heart)
-  damage: 6                   # health points per strike (6 = 3 hearts)
-  attack-range: 1.5           # how close it must be to strike (blocks, edge to edge)
-  attack-interval-ticks: 30   # time between strikes (20 = 1 second)
-  attack-hit-delay-ticks: 6   # the strike lands this long after its attack animation starts (the skull darts in at 0.3 s)
+  health: 500                  # its health points (2 = one heart)
+  damage: 1                   # health points per strike (6 = 3 hearts)
+  attack-range: 2           # how close it must be to strike (blocks, edge to edge)
+  attack-interval-ticks: 15   # time between strikes (20 = 1 second)
+  attack-hit-delay-ticks: 5   # the strike lands this long after its attack animation starts (the skull darts in at 0.3 s)
   target-range: 24            # how far away it notices prey
   follow-distance: 5          # with nothing to chase it stays within this many blocks of you
   leash-distance: 40          # farther than this from you and it is teleported to you
-  speed: 1.1                  # movement speed multiplier
+  speed: 2                  # movement speed multiplier
+  # its moves (each has its own cooldown; 100 ticks = 5 seconds)
+  despair-cooldown-ticks: 150   # Despair: grabs its prey when in striking range and hoists them into the air
+  despair-chance: 0.35          # chance it uses Despair each half second its prey is in striking range
+  despair-hoist-height: 3       # how high it lifts them (blocks)
+  despair-hold-ticks: 30        # how long they hang there, silenced and unable to move
+  despair-damage: 2             # health points every pulse (2 = one heart)
+  despair-pulse-ticks: 10       # time between pulses (30 hold / 10 = three hearts)
+  far-distance: 10              # its prey this far away or more counts as too far (Impending Doom / Darkness Dash)
+  far-chance: 0.5               # chance it uses one of them each half second its prey is too far
+  doom-cooldown-ticks: 150      # Impending Doom: a black rope pulls its prey to its mouth, then it thrashes round
+  doom-movements: 6             # how many violent movements it makes with them (the last is always a slam)
+  doom-damage: 2                # health points every time a new movement starts (2 = one heart)
+  doom-pull: 0.1                # how hard the rope pulls at first (blocks per tick)
+  doom-pull-growth: 0.04        # how much harder it pulls every tick they resist
+  doom-max-pull-ticks: 80       # after this long they are latched on no matter what (80 = 4 seconds)
+  dash-cooldown-ticks: 100      # Darkness Dash: dashes through its prey, catches them and slams them into a wall
+  dash-speed: 3.0               # blocks per tick
+  dash-damage: 4                # health points when they hit the wall (4 = two hearts)
 
 # ---- Maximum: MichaelBomb (amethyst shard, needs Pink! out) ----
 # Pins you and the enemy in front of you; Pink! floats over you both, hanging from a gigantic bomb like a balloon.
@@ -513,11 +562,11 @@ MarkRaijin:
   gravity: 0.02          # how much the arrow drops every tick (0 = flies straight)
 
 UseRaijin:
-  cooldown: 5
+  cooldown: 10
 
 # Malware (Hassan). A hitscan infects; the infected take damage over time and infect whatever they hurt.
 Malware:
-  cooldown: 10
+  cooldown: 9
   range: 10             # how far the hitscan reaches, in blocks
   damage: 1              # health points each time (1 = half a heart)
   duration-ticks: 60     # how long the infection lasts (60 = 3 seconds)
@@ -526,37 +575,110 @@ Malware:
 # Explosive Gravity Bomb (Hassan), a maximum technique on the amethyst shard. A black hole above you pulls everything in
 # as it shrinks, then explodes.
 ExplosiveGravityBomb:
-  cooldown: 10
+  cooldown: 60
   chaos-cost: 50         # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
   height: 5              # how many blocks above your head the black hole forms
   duration-ticks: 120    # how long it takes to shrink from start-radius to end-radius (120 = 6 seconds)
   start-radius: 3        # its size when it appears, in blocks
   end-radius: 0.5        # its size when it explodes
-  pull-radius: 30        # how far away it drags things in from
-  pull-force: 0.15       # how hard it drags, per tick
-  radius: 10             # the explosion hurts everything within this many blocks
-  damage: 6              # health points of the explosion (6 = 3 hearts)
+  pull-radius: 50        # how far away it drags things in from
+  pull-force: 0.9       # how hard it drags, per tick
+  radius: 20             # the explosion hurts everything within this many blocks
+  damage: 20              # health points of the explosion (6 = 3 hearts)
   blast-radius: 30       # the explosion throws everything within this many blocks away
   knockback: 2.5         # how hard it throws things (full strength up close, a third at the edge)
 
 # Joga Bonito (Hassan). Kicks a soccer ball from your feet: damage, a little knockback, a short stun, a white flash, then it returns (no cooldown on a hit; cooldown only on a miss).
 JogaBonito:
-  cooldown: 10
-  speed: 1.6             # blocks per tick the ball flies
-  hitbox: 0.5
-  max-ticks: 60          # 60 ticks = 3 seconds of flight
+  cooldown: 7
+  speed: 2.0             # blocks per tick the ball flies
+  hitbox: 1.0
+  max-ticks: 30          # 60 ticks = 3 seconds of flight
   gravity: 0.02          # how much the ball drops every tick (0 = flies straight)
   damage: 1              # health points on impact (1 = half a heart)
   knockback: 0.6         # how hard it shoves the victim back (horizontal)
   lift: 0.25             # how much it pops them upward
-  stun-ticks: 10         # how long their movement is held still afterwards (10 = half a second)
-  return-speed: 1.2      # blocks per tick the ball rolls back to you after a hit
+  stun-ticks: 1         # how long their movement is held still afterwards (10 = half a second)
+  return-speed: 1.6      # blocks per tick the ball rolls back to you after a hit
+  launch-height: 0.4      # how far above your feet the ball is kicked from (0 = ground level, 1 = hip, 1.6 = eye level)
 
 # Shilajit (Hassan). Heals you and gives Resistance; coal blocks orbit you while it lasts.
 Shilajit:
-  cooldown: 10
+  cooldown: 20
   heal: 6                # health points healed at once (6 = 3 hearts)
   duration-ticks: 200    # how long the resistance and the orbiting blocks last (200 = 10 seconds)
   resistance-amplifier: 1  # resistance level minus one (1 = Resistance II)
   radius: 1.5            # how far from you the blocks orbit, in blocks
-  count: 4               # blocks in each of the two rings
+  count: 10               # blocks in each of the two rings
+
+# Domain: Funhouse. A circus big top whose floor is a roulette wheel: red and black wedges
+# inside a gold ring and a wooden rim. Once the dome closes, a platform rises in the middle and lifts the caster onto it. No cutscene yet.
+Funhouse:
+  cooldown: 5
+  radius: 25
+  thickness: 2
+  form-ticks: 40
+  duration-ticks: 12000       # the most the domain can last (12000 = 10 minutes); it normally ends when the caster stops rolling
+  chaos-cost: 100             # chaos needed to cast it; casting empties the bar
+  night-vision-amplifier: 0
+  wedges: 16                  # how many red and black wedges (an even number, so they alternate all the way round)
+  rim-width: 4                # width of the wooden rim round the edge, in blocks
+  platform-height: 4          # how tall the caster's platform is, in blocks
+  platform-radius: 1.5        # its radius in blocks (1.5 = a 3 by 3 square, 2.5 = a 5 by 5 rounded one)
+  tent-stripes: 24            # how many red and white stripes run up the tent (an even number)
+  wall-height: 4              # height of the wooden wall round the bottom of the tent, gold rail included
+  # ---- the dice game (starts once the platform is up) ----
+  roll-timeout-ticks: 300     # the caster must use Let it roll within this long each round, or the domain ends (300 = 15 s)
+  roll-spin-ticks: 60         # how long the dice spin before they land
+  reveal-ticks: 40            # how long the result stays up before the outcome starts
+  dice-height: 4              # how far above the platform the dice float
+  tnt-count: 60               # 3 of a kind: TNT shot down at the floor from all over the tent
+  tnt-rain-ticks: 100         # ... over this long (100 = 5 s)
+  tnt-speed: 0.8              # ... how fast each TNT is thrown (blocks per tick)
+  tnt-fuse-ticks: 30          # ... shortest fuse (each gets up to 1 s more)
+  tnt-power: 3                # explosion size of all Funhouse TNT (normal TNT is 4); it never breaks blocks or hurts the caster
+  four-kind-ticks: 200        # 4 of a kind: max blindness and clown clones for this long (200 = 10 s)
+  clone-count: 3
+  clone-health-multiplier: 2  # clone health = the caster's max health times this
+  clone-speed-multiplier: 3   # clone speed = the caster's walking speed times this
+  clone-damage-multiplier: 2  # clone hit = the caster's attack damage (fist or held weapon) times this
+  full-house-ticks: 400       # full house: Homebrew effects and land mines for this long (400 = 20 s)
+  homebrew-amplifier: 0       # level minus one of the Homebrew effects (0 = level I)
+  mine-count: 20
+  mine-radius: 3
+  mine-damage: 4
+  mine-knockback: 1.2
+  small-straight-ticks: 200   # small straight: rockets from the platform at every player for this long
+  rocket-speed: 0.8
+  rocket-max-ticks: 60
+  rocket-hitbox: 0.6
+  rocket-radius: 3
+  rocket-damage: 3
+  rocket-horizontal-force: 1.0
+  rocket-lift: 0.6
+  large-straight-ticks: 200   # large straight: forced crawl, darkness and silence for this long
+  yahtzee-float-ticks: 80     # Yahtzee: players float this long staring at the caster, then get kicked
+  low-round-ticks: 80         # total 8 to 15: 30 TNT on the floor and 2 s of blindness; the round lasts this long
+  low-tnt-count: 30
+  low-blind-ticks: 40
+  high-round-ticks: 200       # total over 15: monsters on everyone and nausea for this long
+  mobs-per-player: 2
+
+# Hysteria (maximum technique, on the amethyst shard). A formless black haze flies where you look and spreads into a
+# black mist on the ground. Everyone in the mist gets the Homebrew effects and hallucinates: moves from other kits go
+# off around them that only they can see and hear, and that do nothing.
+Hysteria:
+  cooldown: 10
+  chaos-cost: 50              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  speed: 1.0                  # how fast the haze flies (blocks per tick)
+  max-ticks: 60               # how long it flies before it fades
+  hitbox: 0.8                 # how close to a player counts as a hit
+  radius: 20                  # how far the mist spreads on the ground, in blocks
+  spread-ticks: 30            # how long the mist takes to spread to its full size
+  mist-ticks: 200             # how long the mist hangs there; anyone who walks in while it does is caught too (200 = 10 s)
+  homebrew-ticks: 200         # how long the Homebrew effects last (200 = 10 seconds)
+  homebrew-amplifier: 0       # level minus one of the Homebrew effects (0 = level I)
+  blindness-ticks: 400        # blindness (the black and white, inverted look) lasts this long instead (400 = 20 seconds)
+  confusion-ticks: 400        # how long the hallucinations go on (400 = 20 seconds)
+  illusion-min-gap-ticks: 20  # a new hallucination starts every 1 to 2.5 seconds
+  illusion-max-gap-ticks: 50

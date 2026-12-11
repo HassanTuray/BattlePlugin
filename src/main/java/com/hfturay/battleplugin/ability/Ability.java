@@ -57,6 +57,16 @@ public abstract class Ability {
     /** Optional hook for abilities that want their visual in one place. Play it through the ParticleService. */
     public void playParticleEffect() {}
 
+    /** False for a silence that does not stop this ability (by its source). Domains are not stopped by domains. */
+    protected boolean silencedBy(Object source) {
+        return true;
+    }
+
+    /** True for the rare ability that still works while its owner is silenced (Let it roll in the Funhouse). */
+    protected boolean ignoresSilence() {
+        return false;
+    }
+
     public Ability(BattlePlayer owner) {
         this.owner = owner;
     }
@@ -68,7 +78,7 @@ public abstract class Ability {
     public final boolean activate() {
         UUID id = owner.getPlayer().getUniqueId();
 
-        int silenced = silenceService().remainingTicks(id);
+        int silenced = ignoresSilence() ? 0 : silenceService().remainingTicks(id, this::silencedBy);
         if (silenced > 0) {
             actionBar("You are silenced (" + CooldownService.formatSeconds(silenced) + "s)");
             return false;
@@ -233,9 +243,16 @@ public abstract class Ability {
         return this.owner;
     }
 
+    private boolean lent = false;
+
     /** True for an ability that is only lent for a while (a domain move). It is never saved with the loadout. */
     public boolean isTemporary() {
-        return false;
+        return lent;
+    }
+
+    /** Marks this ability as lent for a while (never saved with the loadout), whatever its class. */
+    public void markTemporary() {
+        this.lent = true;
     }
 
     public void cancel() {}

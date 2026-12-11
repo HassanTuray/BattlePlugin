@@ -6,7 +6,8 @@ import com.hfturay.battleplugin.BattlePlugin;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 
 /**
- * The shared rules of a maximum technique: it lives on the domain item (the amethyst shard), needs "chaos-cost" chaos
+ * The shared rules of a maximum technique (on the domain item, the amethyst shard) and of a natural disaster (on the
+ * elemental item): it needs "chaos-cost" chaos
  * to use (50 by default), and spends that much when it goes off, leaving the rest of the bar. Unlike a domain, it does
  * not empty the bar. A subclass does its technique in cast() and must list "chaos-cost" in @RequiresSettings.
  */

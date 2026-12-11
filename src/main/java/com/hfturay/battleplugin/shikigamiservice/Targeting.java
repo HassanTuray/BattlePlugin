@@ -108,6 +108,12 @@ public final class Targeting {
             .lastFoeOf(self.getOwner().getPlayer().getUniqueId(), maxAgeTicks));
     }
 
+    /** Whoever hurt the shikigami itself most recently (within maxAgeTicks): it turns on its attacker. */
+    public static TargetingStrategy ownAttacker(int maxAgeTicks) {
+        return self -> checked(self, BattlePlugin.getInstance().getShikigamiService()
+            .lastAttackerOf(self.mob().getUniqueId(), maxAgeTicks));
+    }
+
     /**
      * Only keep a remembered target if it can be hit and is within twice the target range. Unlike searching,
      * this accepts any mob (a cow the owner hit counts), because the owner chose it.

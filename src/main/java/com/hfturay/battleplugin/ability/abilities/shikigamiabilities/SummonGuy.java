@@ -15,17 +15,16 @@ import com.hfturay.battleplugin.ability.RequiresSettings;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
 import com.hfturay.battleplugin.shikigamiservice.DespawnRules;
-import com.hfturay.battleplugin.shikigamiservice.EndReactions;
 import com.hfturay.battleplugin.shikigamiservice.ShikigamiSpec;
 
 /**
  * Summons Guy: a small floating AI helper (a round white head with a black visor and light blue eyes, over a white cone
- * body). He follows his owner and does not pick fights himself: every time the owner damages something he dashes to it,
+ * body). He follows his owner and does not pick fights himself: every time a player or shikigami damages the owner he dashes to them,
  * bumps it (see GuyHelper) and flies back. Drawn by the guy model (BetterModel); the mob under it is only the hitbox.
  * Every number comes from abilities.yml (SummonGuy section), read when he is summoned.
  */
 @RequiresSettings({ "cooldown", "health", "damage", "knockback", "lift", "dash-speed", "dash-delay-ticks", "hit-memory-ticks",
-    "hover-height", "hover-behind", "learn-damage", "learn-window-ticks", "scan-ticks", "scan-distance", "lifetime-ticks", "idle-ticks", "max-active" })
+    "hover-height", "hover-behind", "learn-damage", "learn-window-ticks", "scan-ticks", "scan-distance", "strike-cooldown-ticks", "lifetime-ticks", "idle-ticks", "max-active" })
 public class SummonGuy extends Ability {
     /** The BetterModel model: plugins/BetterModel/models/guy.bbmodel (made by models/tools/make_guy.js, copied by deploy). */
     private static final String MODEL = "guy";
@@ -61,8 +60,9 @@ public class SummonGuy extends Ability {
             setting("damage"), setting("knockback"), setting("lift"), setting("dash-speed"),
             settingInt("dash-delay-ticks"), settingInt("hit-memory-ticks"), setting("dash-speed") * 0.7,
             setting("hover-height"), setting("hover-behind"), setting("learn-damage"), settingInt("learn-window-ticks"),
-            settingInt("scan-ticks"), setting("scan-distance")));
-        return Activation.USED;
+            settingInt("scan-ticks"), setting("scan-distance"), settingInt("strike-cooldown-ticks")));
+        // The cooldown starts when it is gone (its end reaction), not now.
+        return Activation.USED_NO_COOLDOWN;
     }
 
     private ShikigamiSpec spec() {
@@ -81,7 +81,11 @@ public class SummonGuy extends Ability {
                 DespawnRules.inactivity(settingInt("idle-ticks")),
                 DespawnRules.ownerDied(),
                 DespawnRules.ownerOffline()),
-            EndReactions.none(),
+            // when he goes, whatever he taught goes too
+            (self, reason) -> {
+                BattlePlugin.getInstance().getGuyHelper().unregister(self);
+                startCooldown();
+            },
             List.of(),
             mob -> {
                 if (!(mob instanceof Zombie zombie)) {

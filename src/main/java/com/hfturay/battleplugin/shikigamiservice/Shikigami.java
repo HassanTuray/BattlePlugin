@@ -42,6 +42,22 @@ public abstract class Shikigami {
         return this.shikigami;
     }
 
+    /**
+     * Whether this shikigami's own mob AI may go after (and hit) that entity. ShikigamiService turns it elsewhere when
+     * not. Default: anything. A shikigami that runs on plain mob AI and must spare its caster overrides this.
+     */
+    public boolean mayTarget(org.bukkit.entity.Entity entity) {
+        return true;
+    }
+
+    /**
+     * Whether this one counts toward the owner's summon limit (max-active). Default: yes. Shikigami an ability makes
+     * on the side (anthrax zombies) override this so they never stop the owner summoning their real ones.
+     */
+    public boolean countsTowardLimit() {
+        return true;
+    }
+
     // ---- how it ended ----
 
     private EndReason endReason;

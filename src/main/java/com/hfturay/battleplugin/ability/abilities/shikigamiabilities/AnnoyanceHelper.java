@@ -40,12 +40,16 @@ import com.hfturay.battleplugin.targetingservice.Targets;
  *
  * Its body is a small invisible vex that passes through walls; all anyone sees is a few faint white wisps outlining a
  * lumpy, shifting cloud about a block across (drawn here every tick).
+ *
+ * It never gets closer than min-distance to the target's body (edge to edge): its hitbox would otherwise overlap theirs
+ * and cancel their swings and casts. It hurts from just outside that, so touch-range is never less than min-distance.
  */
 public final class AnnoyanceHelper implements Listener {
 
     /** The numbers for one summoned Annoyance, read from abilities.yml when it is summoned. */
     public record Settings(double hoverRange, double moveSpeed, double retreatSpeed, double orbitSpeed,
-                           double lookAngle, double touchRange, double damage, int damageInterval, int catchUpTicks) { }
+                           double lookAngle, double touchRange, double minDistance, double damage, int damageInterval,
+                           int catchUpTicks) { }
 
     /** Where it floats beside its owner when it has nobody to haunt: to their right, about shoulder height. */
     private static final double SIDE = 1.2, HEIGHT = 1.3;
@@ -226,15 +230,49 @@ public final class AnnoyanceHelper implements Listener {
             step.multiply(speed / length);
         }
         Location next = here.clone().add(step);
+        keepClear(next, target.getBoundingBox(), s.minDistance());
         // it always faces them, so its (invisible) body never turns its back
         next.setDirection(feet.clone().add(0, chest, 0).toVector().subtract(next.toVector()));
         mob.teleport(next);
 
         // close enough to touch: it hurts them every damage-interval-ticks
-        if (distanceTo(target.getBoundingBox(), next.toVector()) <= s.touchRange() && now >= annoyance.nextHurt) {
+        double reach = Math.max(s.touchRange(), s.minDistance() + 0.1);
+        if (distanceTo(target.getBoundingBox(), next.toVector()) <= reach && now >= annoyance.nextHurt) {
             annoyance.nextHurt = now + Math.max(1, s.damageInterval());
             BattlePlugin.getInstance().getDamageService().damage(annoyance.brain.getOwner(), target, s.damage());
         }
+    }
+
+    /** Moves a spot out until it is at least `min` blocks from the box (straight away from the box). */
+    private static void keepClear(Location spot, BoundingBox box, double min) {
+        if (min <= 0) {
+            return;
+        }
+        double cx = Math.max(box.getMinX(), Math.min(spot.getX(), box.getMaxX()));
+        double cy = Math.max(box.getMinY(), Math.min(spot.getY(), box.getMaxY()));
+        double cz = Math.max(box.getMinZ(), Math.min(spot.getZ(), box.getMaxZ()));
+        double dx = spot.getX() - cx, dy = spot.getY() - cy, dz = spot.getZ() - cz;
+        double d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        if (d >= min) {
+            return;
+        }
+        if (d < 1.0E-6) {
+            // inside their box: out sideways, from their middle
+            double mx = spot.getX() - box.getCenterX(), mz = spot.getZ() - box.getCenterZ();
+            double flat = Math.sqrt(mx * mx + mz * mz);
+            if (flat < 1.0E-6) {
+                mx = 1;
+                mz = 0;
+                flat = 1;
+            }
+            double out = Math.max(box.getWidthX(), box.getWidthZ()) / 2 + min;
+            spot.setX(box.getCenterX() + mx / flat * out);
+            spot.setZ(box.getCenterZ() + mz / flat * out);
+            return;
+        }
+        spot.setX(cx + dx / d * min);
+        spot.setY(cy + dy / d * min);
+        spot.setZ(cz + dz / d * min);
     }
 
     /** Puts it hover-range straight behind the target, at their chest height. */

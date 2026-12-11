@@ -44,7 +44,7 @@ final class AirDomeTask extends ScheduledAbilityTask {
     private final ParticleHandle swirl;
     private final Map<UUID, Integer> lastHit = new HashMap<>();
     private int age = 0;
-    private boolean speedGiven = false;
+    private com.hfturay.battleplugin.combatservice.PotionGrant speed;
 
     AirDomeTask(BattlePlayer owner, Ability ability, Settings settings) {
         super(settings.durationTicks(), ability);
@@ -64,8 +64,7 @@ final class AirDomeTask extends ScheduledAbilityTask {
         }
 
         if (age % SPEED_REFRESH_TICKS == 0) {
-            player.addPotionEffect(new PotionEffect(PotionEffectType.SPEED, SPEED_TICKS, settings.speedAmplifier(), false, false, true));
-            speedGiven = true;
+            speed = com.hfturay.battleplugin.combatservice.PotionGrant.give(player, new PotionEffect(PotionEffectType.SPEED, SPEED_TICKS, settings.speedAmplifier(), false, false, true));
         }
 
         Location center = player.getLocation();
@@ -98,8 +97,9 @@ final class AirDomeTask extends ScheduledAbilityTask {
     private void release() {
         swirl.cancel();
         Player player = owner.getPlayer();
-        if (speedGiven && player != null) {
-            player.removePotionEffect(PotionEffectType.SPEED);
+        if (speed != null) {
+            speed.take();               // only the speed this dome gave
+            speed = null;
         }
         lastHit.clear();
     }

@@ -16,7 +16,6 @@ import com.hfturay.battleplugin.ability.RequiresSettings;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
 import com.hfturay.battleplugin.shikigamiservice.DespawnRules;
-import com.hfturay.battleplugin.shikigamiservice.EndReactions;
 import com.hfturay.battleplugin.shikigamiservice.ShikigamiSpec;
 
 /**
@@ -27,7 +26,7 @@ import com.hfturay.battleplugin.shikigamiservice.ShikigamiSpec;
  * Every number comes from abilities.yml (SummonAnnoyance section), read when it is summoned.
  */
 @RequiresSettings({ "cooldown", "health", "hover-range", "move-speed", "retreat-speed", "orbit-speed", "look-angle",
-    "touch-range", "damage", "damage-interval-ticks", "catch-up-ticks", "lifetime-ticks", "max-active" })
+    "touch-range", "min-distance", "damage", "damage-interval-ticks", "catch-up-ticks", "lifetime-ticks", "max-active" })
 public class SummonAnnoyance extends Ability {
 
     public SummonAnnoyance(BattlePlayer owner) {
@@ -59,9 +58,10 @@ public class SummonAnnoyance extends Ability {
         BattlePlugin.getInstance().getShikigamiService().add(annoyance);
         BattlePlugin.getInstance().getAnnoyanceHelper().register(annoyance, new AnnoyanceHelper.Settings(
             setting("hover-range"), setting("move-speed"), setting("retreat-speed"), setting("orbit-speed"),
-            setting("look-angle"), setting("touch-range"), setting("damage"), settingInt("damage-interval-ticks"),
+            setting("look-angle"), setting("touch-range"), setting("min-distance"), setting("damage"), settingInt("damage-interval-ticks"),
             settingInt("catch-up-ticks")));
-        return Activation.USED;
+        // The cooldown starts when it is gone (its end reaction), not now.
+        return Activation.USED_NO_COOLDOWN;
     }
 
     private ShikigamiSpec spec() {
@@ -79,7 +79,7 @@ public class SummonAnnoyance extends Ability {
                 DespawnRules.timeout(settingInt("lifetime-ticks")),
                 DespawnRules.ownerDied(),
                 DespawnRules.ownerOffline()),
-            EndReactions.none(),
+            (self, reason) -> startCooldown(),
             List.of(),
             mob -> {
                 if (!(mob instanceof Vex vex)) {

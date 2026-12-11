@@ -65,7 +65,7 @@ public class Stun {
 
         if (grantImmunity && !immunityGranted) {
             immunityGranted = true;
-            immunity.grant(target.getUniqueId(), duration + 1);   // lasts exactly as long as the stun
+            immunity.grant(target.getUniqueId(), duration + 1, this);   // lasts exactly as long as the stun
         }
 
         if (forcedVelocity != null) {
@@ -94,7 +94,7 @@ public class Stun {
         stopVisual();
         if (immunityGranted) {
             immunityGranted = false;
-            immunity.clear(target.getUniqueId());
+            immunity.release(target.getUniqueId(), this);   // only this stun's immunity
         }
     }
 

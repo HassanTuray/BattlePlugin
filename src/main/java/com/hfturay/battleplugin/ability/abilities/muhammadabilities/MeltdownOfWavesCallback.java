@@ -3,7 +3,6 @@ package com.hfturay.battleplugin.ability.abilities.muhammadabilities;
 import org.bukkit.Location;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import com.hfturay.battleplugin.BattlePlugin;
@@ -22,20 +21,19 @@ import com.hfturay.battleplugin.combatservice.Knockback;
  * wave, and one that has got ahead is slowed so the wave catches up. It stays at the front for as long as it is
  * touching the wave, however fast the wave moves.
  *
- * Everything the wave touches takes damage and is silenced; the numbers all come from abilities.yml.
+ * Everything the wave touches takes damage (it does not silence); the numbers all come from abilities.yml.
  */
 public class MeltdownOfWavesCallback implements ProjectileHitCallback {
 
     /**
      * @param damage        damage dealt every tick a target is touching the wave
      * @param lift          upward push, just enough to keep targets off the ground
-     * @param silenceTicks  how long a player is silenced after the last tick the wave touched them
      * @param frontOffset   how far ahead of the wave's middle a target is held, in blocks
      * @param backReach     a target further behind the middle than this has been passed and is let go (still hurt)
      * @param pullGain      how hard the push corrects a target's position (speed per block of error)
      * @param maxPushSpeed  the fastest a target is ever pushed, in blocks per tick
      */
-    public record Settings(double damage, double lift, int silenceTicks, double frontOffset,
+    public record Settings(double damage, double lift, double frontOffset,
                            double backReach, double pullGain, double maxPushSpeed) { }
 
     private final Settings settings;
@@ -89,10 +87,6 @@ public class MeltdownOfWavesCallback implements ProjectileHitCallback {
 
         if (target instanceof Damageable) {
             BattlePlugin.getInstance().getDamageService().damage(owner, target, settings.damage());
-        }
-
-        if (target instanceof Player player) {
-            BattlePlugin.getInstance().getSilenceService().silence(player.getUniqueId(), settings.silenceTicks());
         }
     }
 }

@@ -21,17 +21,20 @@ import de.slikey.effectlib.effect.FlameEffect;
 public class GrandSlamDownRepeater extends ScheduledAbilityTask {
     private Entity target;
     private double damage;
+    private final com.hfturay.battleplugin.stunservice.Stun hold;
 
-    public GrandSlamDownRepeater(int duration, Entity target, Double damage, Ability ability) {
+    public GrandSlamDownRepeater(int duration, Entity target, Double damage, Ability ability,
+                                 com.hfturay.battleplugin.stunservice.Stun hold) {
         super(duration, ability);
         this.target = target;
         this.damage = damage;
+        this.hold = hold;
     }
 
     @Override
     protected void onTick() {
         StunService stunLogger = BattlePlugin.getInstance().getStunService();
-        if (!stunLogger.isStunned(target)) {
+        if (!stunLogger.isRunning(hold)) {
             cancel();    // the stun ended some other way, nothing left to do
             return;
         }
@@ -64,9 +67,7 @@ public class GrandSlamDownRepeater extends ScheduledAbilityTask {
 
     private void release() {
         StunService stunLogger = BattlePlugin.getInstance().getStunService();
-        if (stunLogger.isStunned(target)) {
-            stunLogger.removeStun(target);
-        }
+        stunLogger.remove(hold);        // only Grand Slam's own stun; anything else on them stays
     }
 
     private void slamEffect(Entity target) {

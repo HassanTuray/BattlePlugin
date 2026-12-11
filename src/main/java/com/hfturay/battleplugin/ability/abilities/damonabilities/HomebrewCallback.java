@@ -19,6 +19,9 @@ import com.hfturay.battleplugin.targetingservice.AOE;
 import de.slikey.effectlib.EffectManager;
 
 public class HomebrewCallback implements ProjectileHitCallback {
+    /** Half a heart to everyone splashed, so the hit counts as the thrower's attack (shikigami then go after them). */
+    private static final double HIT_DAMAGE = 1.0;
+
     private final int duration;
     private final int amplifier;
     private final double homebrewRadius;
@@ -79,6 +82,9 @@ public class HomebrewCallback implements ProjectileHitCallback {
 
         for (Entity entity : targets) {
             if (entity instanceof LivingEntity) {
+                // A real hit, through the damage service: the potion effects alone hurt nobody "by" the thrower, so
+                // without it the thrower's shikigami never learned whom they had attacked.
+                BattlePlugin.getInstance().getDamageService().damage(owner, entity, HIT_DAMAGE);
                 ((LivingEntity)entity).addPotionEffect(homebrewNausea);
                 ((LivingEntity)entity).addPotionEffect(homebrewPoison);
                 ((LivingEntity)entity).addPotionEffect(homebrewWither);

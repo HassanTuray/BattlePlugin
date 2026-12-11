@@ -87,11 +87,12 @@ public final class ShikigamiService implements Listener {
         gates.add(gate);
     }
 
-    /** How many live shikigami this player has out. */
+    /** How many live shikigami this player has out that count toward the summon limit (not anthrax zombies). */
     public int countOwnedBy(UUID owner) {
         int count = 0;
         for (Shikigami shikigami : active) {
-            if (shikigami.getOwner().getPlayer().getUniqueId().equals(owner) && shikigami.getMob().isValid()) {
+            if (shikigami.countsTowardLimit()
+                    && shikigami.getOwner().getPlayer().getUniqueId().equals(owner) && shikigami.getMob().isValid()) {
                 count++;
             }
         }
@@ -126,9 +127,65 @@ public final class ShikigamiService implements Listener {
         if (damager instanceof Player attacker) {
             lastHit.put(attacker.getUniqueId(), new Mark(event.getEntity().getUniqueId(), now));
         }
-        if (event.getEntity() instanceof Player victim) {
+        // players, and the shikigami themselves (so one can turn on whoever hits it)
+        Entity victim = event.getEntity();
+        if ((victim instanceof Player || isTracked(victim)) && !damager.equals(victim)) {
             lastAttackedBy.put(victim.getUniqueId(), new Mark(damager.getUniqueId(), now));
         }
+    }
+
+    /**
+     * A shikigami on plain mob AI that wants someone it may not have (an anthrax zombie, its caster): it goes for the
+     * nearest other player it may have instead, or nobody.
+     */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onShikigamiTarget(org.bukkit.event.entity.EntityTargetLivingEntityEvent event) {
+        Shikigami shikigami = trackedFor(event.getEntity());
+        LivingEntity wanted = event.getTarget();
+        if (shikigami == null || wanted == null || shikigami.mayTarget(wanted)) {
+            return;
+        }
+        Player instead = null;
+        double best = 16 * 16;
+        for (Player player : event.getEntity().getWorld().getPlayers()) {
+            if (player.getGameMode() == org.bukkit.GameMode.SPECTATOR || player.getGameMode() == org.bukkit.GameMode.CREATIVE
+                || player.isDead() || !shikigami.mayTarget(player)
+                || !Targets.isTargetable(shikigami.getOwner(), player)) {
+                continue;
+            }
+            double distance = player.getLocation().distanceSquared(event.getEntity().getLocation());
+            if (distance < best) {
+                best = distance;
+                instead = player;
+            }
+        }
+        if (instead == null) {
+            event.setCancelled(true);
+        } else {
+            event.setTarget(instead);
+        }
+    }
+
+    /** ... and it can never land a hit on them (a target it already had, a swing on its way). */
+    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
+    public void onShikigamiHit(EntityDamageByEntityEvent event) {
+        Shikigami shikigami = trackedFor(shooterOf(event.getDamager()));
+        if (shikigami != null && !shikigami.mayTarget(event.getEntity())) {
+            event.setCancelled(true);
+            if (shikigami.getMob().getTarget() != null && shikigami.getMob().getTarget().equals(event.getEntity())) {
+                shikigami.getMob().setTarget(null);
+            }
+        }
+    }
+
+    /** The tracked shikigami whose mob this is, or null. */
+    private Shikigami trackedFor(Entity entity) {
+        for (Shikigami shikigami : active) {
+            if (shikigami.getMob().equals(entity)) {
+                return shikigami;
+            }
+        }
+        return null;
     }
 
     /** An arrow or other projectile counts as whoever shot it. */
@@ -151,7 +208,7 @@ public final class ShikigamiService implements Listener {
         return resolve(lastHit.get(player), maxAgeTicks);
     }
 
-    /** Whoever hurt this player most recently (within maxAgeTicks), or null. */
+    /** Whoever hurt this player or shikigami mob most recently (within maxAgeTicks), or null. */
     public LivingEntity lastAttackerOf(UUID player, int maxAgeTicks) {
         return resolve(lastAttackedBy.get(player), maxAgeTicks);
     }
@@ -176,6 +233,16 @@ public final class ShikigamiService implements Listener {
 
     public int activeCount() {
         return active.size();
+    }
+
+    /** The running shikigami whose mob this is, or null. */
+    public BrainShikigami brainOf(org.bukkit.entity.Entity mob) {
+        for (Shikigami shikigami : active) {
+            if (shikigami instanceof BrainShikigami brain && brain.mob().equals(mob)) {
+                return brain;
+            }
+        }
+        return null;
     }
 
     public void tick() {
@@ -224,6 +291,7 @@ public final class ShikigamiService implements Listener {
 
     /** Runs the shikigami's end reaction once. A reaction that fails is logged, never allowed to break cleanup. */
     private void react(Shikigami shikigami, EndReason reason) {
+        lastAttackedBy.remove(shikigami.getMob().getUniqueId());
         try {
             shikigami.notifyEnded(reason);
         } catch (RuntimeException e) {

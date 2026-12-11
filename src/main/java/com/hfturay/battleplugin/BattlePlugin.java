@@ -83,6 +83,7 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
     private HungerLogger hungerLogger;
     private TempBlockService tempBlockService;
     private GlideService glideService;
+    private com.hfturay.battleplugin.arenaservice.ArenaService arenaService;
 
     @Override
     public void onEnable() {
@@ -129,6 +130,8 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         stunService = new StunService(immunityService, getLogger());
         tempBlockService = new TempBlockService(new BukkitBlocks(),
             TempBlockService.journalFor(new File(getDataFolder(), "tempblocks.yml"), getLogger()), Bukkit::getCurrentTick, getLogger());
+        // anyone a move's restored blocks close round is lifted out on top instead of suffocating
+        tempBlockService.onRestored(new com.hfturay.battleplugin.tempblockservice.SuffocationGuard());
         int recovered = tempBlockService.recover();     // puts back anything a crash left in the world
         if (recovered > 0) {
             getLogger().warning("Restored " + recovered + " temporary blocks left behind by the last run");
@@ -160,10 +163,12 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         pm.registerEvents(cutsceneService, this);
         cutsceneService.recover();
         domainService = new DomainService(this);
+        pm.registerEvents(domainService, this);
         neverendingNightService = new NeverendingNightService(this);
         pm.registerEvents(neverendingNightService, this);
         malwareService = new MalwareService();
         pm.registerEvents(malwareService, this);
+        pm.registerEvents(new com.hfturay.battleplugin.domainservice.funhouse.FunhouseListener(), this);
         guyHelper = new GuyHelper();
         pm.registerEvents(guyHelper, this);
         annoyanceHelper = new AnnoyanceHelper();
@@ -178,10 +183,16 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         pm.registerEvents(stunService, this);
         pm.registerEvents(hungerLogger, this);
         pm.registerEvents(new TempBlockProtection(tempBlockService), this);
+        pm.registerEvents(new com.hfturay.battleplugin.ability.abilities.shikigamiabilities.MichaelBomb.QuitListener(), this);
+        // the locator bar would cover the chaos bar (both use the experience bar's spot)
+        com.hfturay.battleplugin.serversetup.LocatorBarOff locatorBarOff =
+            new com.hfturay.battleplugin.serversetup.LocatorBarOff(getLogger());
+        locatorBarOff.applyAll(this);
+        pm.registerEvents(locatorBarOff, this);
 
         // testing commands: /load, /remove, /clearabilities
         AbilityCommands abilityCommands = AbilityCommands.forServer(this);
-        for (String name : new String[] { "load", "remove", "clearabilities", "clearcooldowns" }) {
+        for (String name : new String[] { "load", "remove", "clearabilities", "clearcooldowns", "clearstuns" }) {
             PluginCommand command = getCommand(name);
             if (command == null) {
                 getLogger().warning("Command /" + name + " is missing from plugin.yml");
@@ -189,6 +200,20 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
             }
             command.setExecutor(abilityCommands);
             command.setTabCompleter(abilityCommands);
+        }
+
+        // the arena: keeps people inside it and its floor and wall whole; /arena builds it
+        arenaService = new com.hfturay.battleplugin.arenaservice.ArenaService(this, new File(getDataFolder(), "arena.yml"));
+        arenaService.load();
+        pm.registerEvents(arenaService, this);
+        PluginCommand arenaCommand = getCommand("arena");
+        if (arenaCommand == null) {
+            getLogger().warning("Command /arena is missing from plugin.yml");
+        } else {
+            com.hfturay.battleplugin.commandservice.ArenaCommand arenaHandler =
+                new com.hfturay.battleplugin.commandservice.ArenaCommand(arenaService);
+            arenaCommand.setExecutor(arenaHandler);
+            arenaCommand.setTabCompleter(arenaHandler);
         }
 
         PluginCommand chaosCommand = getCommand("chaos");
@@ -237,6 +262,12 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         // End domains first of all: it takes back their effects, creatures and the temporary move, before loadouts are saved.
         if (domainService != null) {
             domainService.shutdown();
+        }
+        // and any MichaelBomb pinning someone (its zero speed and jump must not be saved with them)
+        com.hfturay.battleplugin.ability.abilities.shikigamiabilities.MichaelBomb.endAll();
+        // a half-built arena stops where it is (its chunks are let go)
+        if (arenaService != null) {
+            arenaService.shutdown();
         }
 
         // Remember everyone's loadout, since players are still online when the server stops or reloads.

@@ -34,8 +34,8 @@ final class EarthDomeTask extends ScheduledAbilityTask {
     private final Location center;
     private final Settings settings;
     private final List<TempBlocks> blocks;
-    private final Set<UUID> nightVisionGiven = new HashSet<>();
-    private boolean resistanceGiven = false;
+    private final java.util.Map<UUID, com.hfturay.battleplugin.combatservice.PotionGrant> nightVisionGiven = new java.util.HashMap<>();
+    private com.hfturay.battleplugin.combatservice.PotionGrant resistance;
 
     EarthDomeTask(BattlePlayer owner, Ability ability, Location center, Settings settings, List<TempBlocks> blocks) {
         super(settings.durationTicks(), ability);
@@ -64,12 +64,11 @@ final class EarthDomeTask extends ScheduledAbilityTask {
             if (player.isDead() || player.getLocation().distanceSquared(center) > limit) {
                 continue;
             }
-            player.addPotionEffect(new PotionEffect(PotionEffectType.NIGHT_VISION, EFFECT_TICKS, 0, false, false, false));
-            nightVisionGiven.add(player.getUniqueId());
+            nightVisionGiven.put(player.getUniqueId(),
+                com.hfturay.battleplugin.combatservice.PotionGrant.give(player, new PotionEffect(PotionEffectType.NIGHT_VISION, EFFECT_TICKS, 0, false, false, false)));
 
             if (player.equals(caster)) {
-                player.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, EFFECT_TICKS, settings.resistanceAmplifier(), false, false, true));
-                resistanceGiven = true;
+                resistance = com.hfturay.battleplugin.combatservice.PotionGrant.give(player, new PotionEffect(PotionEffectType.RESISTANCE, EFFECT_TICKS, settings.resistanceAmplifier(), false, false, true));
             }
         }
     }
@@ -90,17 +89,15 @@ final class EarthDomeTask extends ScheduledAbilityTask {
         }
         blocks.clear();
 
-        for (UUID id : nightVisionGiven) {
-            Player player = org.bukkit.Bukkit.getPlayer(id);
-            if (player != null) {
-                player.removePotionEffect(PotionEffectType.NIGHT_VISION);
-            }
+        // only the effects this dome gave (a domain's night vision, or someone else's resistance, stays)
+        for (com.hfturay.battleplugin.combatservice.PotionGrant grant : nightVisionGiven.values()) {
+            grant.take();
         }
         nightVisionGiven.clear();
 
-        Player caster = owner.getPlayer();
-        if (resistanceGiven && caster != null) {
-            caster.removePotionEffect(PotionEffectType.RESISTANCE);
+        if (resistance != null) {
+            resistance.take();
+            resistance = null;
         }
     }
 }

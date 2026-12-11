@@ -103,7 +103,7 @@ public class GrandSlam extends MeleeAbility {
         double slam = -setting("slam-force");   // stored as a positive downward speed; the push is negative
         GrandSlamKnockbackRepeater targetSlamDown = new GrandSlamKnockbackRepeater(1, entity, slam, this);
         GrandSlamKnockbackRepeater castorSlamDown = new GrandSlamKnockbackRepeater(1, owner.getPlayer(), slam, this);
-        GrandSlamDownRepeater targetFallTracker = new GrandSlamDownRepeater(stunTicks, entity, damage, this);
+        GrandSlamDownRepeater targetFallTracker = new GrandSlamDownRepeater(stunTicks, entity, damage, this, lockHoriz);
 
         abilityScheduler.schedule(targetSlamDown);
         abilityScheduler.schedule(castorSlamDown);

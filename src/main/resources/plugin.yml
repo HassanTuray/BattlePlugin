@@ -7,16 +7,20 @@ softdepend: [BetterModel]
 
 commands:
   load:
-    description: Load a skill onto a player, or copy one player's kit to another
-    usage: "/load <skill> <player>  or  /load <player1> <player2>"
+    description: Load a skill or a whole element (water, earth, fire, air) onto a player, or copy one player's kit to another
+    usage: "/load <skill|element> <player>  or  /load <player1> <player2>"
     permission: battleplugin.admin
   remove:
-    description: Remove a skill from a player, or remove the abilities another player has
-    usage: "/remove <skill> <player>  or  /remove <player1> <player2>"
+    description: Remove a skill or a whole element from a player, or remove the abilities another player has
+    usage: "/remove <skill|element> <player>  or  /remove <player1> <player2>"
     permission: battleplugin.admin
   clearabilities:
     description: Remove every ability from a player, or only those on one item
     usage: "/clearabilities <player> [attack|mobility|buff|elemental|shikigami|domain]"
+    permission: battleplugin.admin
+  clearstuns:
+    description: End every stun on a player and free them from a MichaelBomb pin (no player = yourself)
+    usage: "/clearstuns [player]"
     permission: battleplugin.admin
   clearcooldowns:
     description: Make every ability usable right now (no player = yourself)
@@ -34,6 +38,11 @@ commands:
   cutscene:
     description: Play the cutscene test, or stop the one you are in
     usage: "/cutscene test  or  /cutscene stop"
+    permission: battleplugin.admin
+
+  arena:
+    description: Build the arena where you stand (any radius), delete it from its middle, see where it is, or bring players to it
+    usage: "/arena build [radius|confirm]  or  /arena delete [confirm]  or  /arena cancel  or  /arena info  or  /arena tp [player|all]"
     permission: battleplugin.admin
 
   kits:

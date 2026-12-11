@@ -1,6 +1,8 @@
 package com.hfturay.battleplugin.ability.abilities.shikigamiabilities;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -11,9 +13,11 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
+import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -37,14 +41,15 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 /**
- * What Guy does in a fight. Whenever his owner damages something, Guy dashes to it a moment later, bumps into it
- * (a little damage and a small shove in a random direction, upward), then flies back to the owner.
+ * What Guy does in a fight. Whenever a player or a shikigami damages his owner, Guy dashes to them a moment later,
+ * bumps into them (a little damage and a small shove in a random direction, upward), then flies straight back to the
+ * owner. One bump per trip, and he waits strikeCooldownTicks after getting back before he will go again, so he never
+ * keeps hounding anyone.
  *
  * Guy's own hit is dealt while the "striking" flag is up, and the listener ignores any damage that happens during it.
- * That is what stops Guy from reacting to his own hit and dashing forever. His hit is still credited to the owner
- * (kills, immunity), it just is not treated as a new attack by the owner.
+ * His hit is still credited to the owner (kills, immunity).
  *
- * If Guy is already out on a dash, new hits by the owner are ignored until he is back. If he cannot reach the target
+ * If Guy is already out on a dash, new hits on the owner are ignored until he is back. If he cannot reach the target
  * within giveUpTicks he gives up and returns anyway.
  *
  * Learning: while he is out, Guy adds up the damage every player does to his owner. When one player has done learnDamage
@@ -56,7 +61,8 @@ public final class GuyHelper implements Listener {
     /** The numbers for one summoned Guy, read from abilities.yml when he is summoned. */
     public record Settings(double damage, double knockback, double lift, double dashSpeed, int delayTicks,
                            int giveUpTicks, double returnSpeed, double hoverHeight, double hoverBehind,
-                           double learnDamage, int windowTicks, int scanTicks, double scanDistance) { }
+                           double learnDamage, int windowTicks, int scanTicks, double scanDistance,
+                           int strikeCooldownTicks) { }
 
     private static final int MAX_RETURN_TICKS = 60;
     private static final int MAX_SCAN_TRIP_TICKS = 100;    // longest Guy will fly to someone he wants to scan
@@ -80,9 +86,12 @@ public final class GuyHelper implements Listener {
 
         /** Damage each player has done to the owner while this Guy has been out, and how much came from each ability. */
         final Map<UUID, Tally> tallies = new HashMap<>();
+        int readyAt = 0;                            // he will not set off on another strike before this tick
         UUID pendingAttacker;                       // someone Guy is about to scan
         Class<? extends Ability> pendingType;       // and what he will learn from them
         int retryAt = 0;
+        /** What he has taught his owner. It is theirs only while he is out: it goes when he does. */
+        final List<Ability> learned = new ArrayList<>();
 
         Guy(BrainShikigami brain, Settings settings) {
             this.brain = brain;
@@ -98,10 +107,37 @@ public final class GuyHelper implements Listener {
     /** Starts watching for this owner's hits on behalf of this Guy. A newer Guy replaces an older one. */
     public void register(BrainShikigami brain, Settings settings) {
         brain.mob().setGravity(false);              // he floats
-        guys.put(brain.ownerId(), new Guy(brain, settings));
+        Guy old = guys.put(brain.ownerId(), new Guy(brain, settings));
+        if (old != null) {
+            forgetLearned(old);
+        }
         if (hoverTask == null) {
             hoverTask = Bukkit.getScheduler().runTaskTimer(BattlePlugin.getInstance(), this::hover, 1L, 1L);
         }
+    }
+
+    /** Guy is gone (killed, timed out, owner died or left): everything he taught goes with him. */
+    public void unregister(BrainShikigami brain) {
+        Guy guy = guys.get(brain.ownerId());
+        if (guy != null && guy.brain == brain) {
+            guys.remove(brain.ownerId(), guy);
+            forgetLearned(guy);
+        }
+    }
+
+    private void forgetLearned(Guy guy) {
+        if (guy.learned.isEmpty()) {
+            return;
+        }
+        BattlePlayer owner = guy.brain.getOwner();
+        for (Ability ability : guy.learned) {
+            owner.getLoadout().remove(ability);
+        }
+        if (owner.getPlayer() != null && owner.getPlayer().isOnline()) {
+            owner.getPlayer().sendActionBar(net.kyori.adventure.text.Component.text(
+                "Guy is gone, and what he learned went with him", net.kyori.adventure.text.format.NamedTextColor.AQUA));
+        }
+        guy.learned.clear();
     }
 
     /** The spot Guy floats at: above the owner and behind them (the way they are not facing). */
@@ -124,6 +160,7 @@ public final class GuyHelper implements Listener {
             if (!mob.isValid() || player == null || !player.isValid()) {
                 if (!mob.isValid()) {
                     guys.remove(guy.brain.ownerId(), guy);
+                    forgetLearned(guy);
                 }
                 continue;
             }
@@ -154,9 +191,10 @@ public final class GuyHelper implements Listener {
         return guy != null && guy.brain == brain && (guy.dash != null || guy.scan != null);
     }
 
+    /** Someone (a player, or another summoner's shikigami) hurts the owner: Guy goes and bumps them once. */
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onHit(EntityDamageByEntityEvent event) {
-        if (striking || !(event.getDamager() instanceof Player owner) || !(event.getEntity() instanceof LivingEntity victim)) {
+    public void onOwnerAttacked(EntityDamageByEntityEvent event) {
+        if (striking || !(event.getEntity() instanceof Player owner)) {
             return;
         }
         Guy guy = guys.get(owner.getUniqueId());
@@ -168,7 +206,17 @@ public final class GuyHelper implements Listener {
             guys.remove(owner.getUniqueId());
             return;
         }
-        if (guy.dash != null || guy.scan != null || victim.equals(mob) || !Targets.isTargetable(guy.brain.getOwner(), victim)) {
+        Entity attacker = event.getDamager();
+        if (attacker instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            attacker = shooter;
+        }
+        boolean person = attacker instanceof Player;
+        boolean shikigami = BattlePlugin.getInstance().getShikigamiService().brainOf(attacker) != null;
+        if (!(attacker instanceof LivingEntity victim) || !(person || shikigami) || attacker.equals(owner)
+            || attacker.equals(mob) || !Targets.isTargetable(guy.brain.getOwner(), victim)) {
+            return;
+        }
+        if (guy.dash != null || guy.scan != null || Bukkit.getCurrentTick() < guy.readyAt) {
             return;
         }
 
@@ -380,7 +428,9 @@ public final class GuyHelper implements Listener {
             BattlePlayer owner = guy.brain.getOwner();
             if (!owner.getLoadout().has(type)) {
                 Ability ability = new AbilityFactory().create(type, owner);
-                owner.getLoadout().add(AbilitySlot.ATTACK, ability);        // onto the magma cream, whichever item it came from
+                ability.markTemporary();                                    // never saved; gone when Guy is
+                owner.getLoadout().add(AbilitySlot.ATTACK, ability);
+                guy.learned.add(ability);        // onto the magma cream, whichever item it came from
                 announce(guy, ability);
             }
         }
@@ -484,6 +534,7 @@ public final class GuyHelper implements Listener {
 
         private void finish() {
             guy.dash = null;
+            guy.readyAt = Bukkit.getCurrentTick() + guy.settings.strikeCooldownTicks();
             cancel();
         }
     }

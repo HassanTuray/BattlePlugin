@@ -50,9 +50,9 @@ kits:
 
 # Who gets which kit. The key is a username or a UUID.
 players:
-  KingGorbnak: damon
-  9879aa16-ac68-3671-97cd-94014f583414: damon   # KingGorbnak, local server
-  d3a36ab7-6397-47c9-91ac-1e84bf1762f1: damon   # KingGorbnak, public server
+  KingGorbnak: hassan
+  9879aa16-ac68-3671-97cd-94014f583414: hassan   # KingGorbnak, local server
+  d3a36ab7-6397-47c9-91ac-1e84bf1762f1: hassan   # KingGorbnak, public server
   91ecb5bc-04d8-4f46-9ae1-2fd48823ac2c: damon   # TheDamester
   9ca465a8-9ce6-47ba-a835-da96a4243128: ali     # Beshboy
   2c9324ec-31d8-48b8-b0dc-43878d09e1cc: muhammad  # Mo

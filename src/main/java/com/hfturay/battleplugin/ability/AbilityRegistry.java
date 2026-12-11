@@ -21,6 +21,7 @@ import com.hfturay.battleplugin.ability.abilities.damonabilities.SwitchOnALazer;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyAOE;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyDomain;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.NeverendingNight;
+import com.hfturay.battleplugin.ability.abilities.domainabilities.Funhouse;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.SeattleMist;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.TitansWrath;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyFallDamageImmunity;
@@ -35,15 +36,18 @@ import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyStunLock;
 import com.hfturay.battleplugin.ability.abilities.airabilities.AirDome;
 import com.hfturay.battleplugin.ability.abilities.airabilities.SonicBoom;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.EarthDome;
+import com.hfturay.battleplugin.ability.abilities.earthabilities.Earthquake;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.StubbornEarth;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.BlastOff;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.MajesticDestroyerFlame;
+import com.hfturay.battleplugin.ability.abilities.waterabilities.Tsunami;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.WaterBarrage;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.WaterPrison;
 import com.hfturay.battleplugin.ability.abilities.genericabilities.Adrenaline;
 import com.hfturay.battleplugin.ability.abilities.genericabilities.Brick;
 import com.hfturay.battleplugin.ability.abilities.genericabilities.Leap;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.ExplosiveGravityBomb;
+import com.hfturay.battleplugin.ability.abilities.hassanabilities.Hysteria;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.JogaBonito;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.Malware;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.MarkRaijin;
@@ -153,6 +157,9 @@ public final class AbilityRegistry {
         register(AbilitySlot.ELEMENTAL, MajesticDestroyerFlame.class);
         register(AbilitySlot.ELEMENTAL, AirDome.class);
         register(AbilitySlot.ELEMENTAL, SonicBoom.class);
+        // natural disasters, one per element: they cost chaos (see MaximumTechnique)
+        register(AbilitySlot.ELEMENTAL, Tsunami.class);
+        register(AbilitySlot.ELEMENTAL, Earthquake.class);
 
         // shikigami item (breeze rod)
         register(AbilitySlot.SHIKIGAMI, SummonWarrior.class, "Warrior");
@@ -166,9 +173,11 @@ public final class AbilityRegistry {
         register(AbilitySlot.DOMAIN, TitansWrath.class);     // lent to the caster during Neverending Night
         register(AbilitySlot.DOMAIN, DummyDomain.class);
         register(AbilitySlot.DOMAIN, SeattleMist.class);
+        register(AbilitySlot.DOMAIN, Funhouse.class);
 
         // maximum techniques (also on the amethyst shard; they cost chaos, see MaximumTechnique)
         register(AbilitySlot.DOMAIN, ExplosiveGravityBomb.class);
+        register(AbilitySlot.DOMAIN, Hysteria.class);
         register(AbilitySlot.DOMAIN, MichaelBomb.class);      // needs Pink! out
 
         // bundles (every part must be registered above)

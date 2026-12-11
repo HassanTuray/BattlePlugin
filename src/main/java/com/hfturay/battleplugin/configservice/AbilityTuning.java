@@ -42,7 +42,7 @@ public final class AbilityTuning {
         // Earth Dome
         "thickness",
         // Blast Off
-        "launch-lift",
+        "launch-lift", "launch-height",
         // Generic, Damon and Nathan kits
         "pitch-lift", "min-horizontal-multiplier", "min-vertical-multiplier", "regeneration-ticks",
         "damage-multiplier", "combo-ticks", "slam-force", "stun-ticks", "homing-distance", "turn-strength",
@@ -52,12 +52,18 @@ public final class AbilityTuning {
         "lifetime-ticks", "idle-ticks", "max-active", "hit-memory-ticks", "flame-interval-ticks", "attack-hit-delay-ticks",
         "bomb-interval-ticks", "bomb-speed", "bomb-gravity", "bomb-hitbox", "bomb-max-ticks", "bomb-radius", "bomb-damage", "bomb-knockback",
         "grow-ticks", "guard-range",
-        "hover-range", "move-speed", "retreat-speed", "orbit-speed", "look-angle", "touch-range", "catch-up-ticks",
+        "hover-range", "move-speed", "retreat-speed", "orbit-speed", "look-angle", "touch-range", "min-distance", "strike-cooldown-ticks", "catch-up-ticks",
+        // Natural disasters
+        "caster-shake", "shake", "spike-height", "spike-spacing", "depth", "travel", "ticks-per-block", "push",
         // Maximum techniques
         "explosion-power", "break-blocks",
         // Domain expansions
-        "mist-thickness", "affects-caster", "stalker-hunts-caster",
-        "dash-speed", "dash-delay-ticks", "hover-height", "hover-behind", "learn-damage", "learn-window-ticks", "scan-ticks", "scan-distance", "chaos-cost", "form-ticks", "tower-height", "flame-height", "endermen-count", "phantom-count", "warden-count",
+        "mist-thickness", "affects-caster", "caster-mist", "stalker-hunts-caster",
+        // the Mist Stalker's moves (Seattle Mist)
+        "despair-cooldown-ticks", "despair-chance", "despair-hoist-height", "despair-hold-ticks", "despair-damage",
+        "despair-pulse-ticks", "far-distance", "far-chance", "doom-cooldown-ticks", "doom-movements", "doom-damage",
+        "doom-pull", "doom-pull-growth", "doom-max-pull-ticks", "dash-cooldown-ticks", "dash-damage",
+        "dash-speed", "dash-delay-ticks", "hover-height", "hover-behind", "learn-damage", "learn-window-ticks", "scan-ticks", "scan-distance", "wedges", "rim-width", "platform-height", "platform-radius", "tent-stripes", "wall-height", "roll-timeout-ticks", "roll-spin-ticks", "reveal-ticks", "dice-height", "tnt-count", "tnt-rain-ticks", "tnt-speed", "tnt-fuse-ticks", "tnt-power", "four-kind-ticks", "clone-count", "clone-health-multiplier", "clone-speed-multiplier", "clone-damage-multiplier", "full-house-ticks", "homebrew-amplifier", "mine-count", "mine-radius", "mine-damage", "mine-knockback", "small-straight-ticks", "rocket-speed", "rocket-max-ticks", "rocket-hitbox", "rocket-radius", "rocket-damage", "rocket-horizontal-force", "rocket-lift", "large-straight-ticks", "yahtzee-float-ticks", "low-round-ticks", "low-tnt-count", "low-blind-ticks", "high-round-ticks", "mobs-per-player", "spread-ticks", "mist-ticks", "homebrew-ticks", "confusion-ticks", "illusion-min-gap-ticks", "illusion-max-gap-ticks", "blindness-ticks", "chaos-cost", "form-ticks", "tower-height", "flame-height", "endermen-count", "phantom-count", "warden-count",
         "mobs-target-caster", "charge-ticks",
         // Explosive Gravity Bomb
         "pull-radius", "pull-force", "start-radius", "end-radius", "blast-radius",

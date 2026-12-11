@@ -86,6 +86,12 @@ public final class NeverendingNightEffects implements Behavior {
     private final NeverendingNightService service;
     private final Settings settings;
 
+    /** Those caught can still use their abilities in here (the darkness and the creatures are the threat). */
+    @Override
+    public boolean silencesCaught() {
+        return false;
+    }
+
     private Domain domain;
     private UUID casterId;
     private World world;
@@ -366,6 +372,9 @@ public final class NeverendingNightEffects implements Behavior {
         }
     }
 
+    /** The slowness, darkness and blindness this domain gave, so it takes back only its own. */
+    private final List<com.hfturay.battleplugin.combatservice.PotionGrant> given = new ArrayList<>();
+
     @Override
     public void onActive(Domain d) {
         completeStructures();
@@ -373,10 +382,10 @@ public final class NeverendingNightEffects implements Behavior {
 
         int ticks = d.spec().durationTicks() + 40;
         for (Player enemy : d.enemies()) {
-            enemy.removePotionEffect(PotionEffectType.NIGHT_VISION);       // the dome's night vision would undo the darkness
-            enemy.addPotionEffect(new PotionEffect(PotionEffectType.SLOWNESS, ticks, settings.slowAmplifier(), false, true, true));
-            enemy.addPotionEffect(new PotionEffect(PotionEffectType.DARKNESS, ticks, 0, false, true, true));
-            enemy.addPotionEffect(new PotionEffect(PotionEffectType.BLINDNESS, ticks, 0, false, true, true));
+            d.takeNightVision(enemy);       // the dome's night vision would undo the darkness
+            given.add(com.hfturay.battleplugin.combatservice.PotionGrant.give(enemy, new PotionEffect(PotionEffectType.SLOWNESS, ticks, settings.slowAmplifier(), false, true, true)));
+            given.add(com.hfturay.battleplugin.combatservice.PotionGrant.give(enemy, new PotionEffect(PotionEffectType.DARKNESS, ticks, 0, false, true, true)));
+            given.add(com.hfturay.battleplugin.combatservice.PotionGrant.give(enemy, new PotionEffect(PotionEffectType.BLINDNESS, ticks, 0, false, true, true)));
         }
 
         spawnCreatures();
@@ -386,11 +395,10 @@ public final class NeverendingNightEffects implements Behavior {
 
     @Override
     public void onEnd(Domain d) {
-        for (Player enemy : d.enemies()) {
-            enemy.removePotionEffect(PotionEffectType.SLOWNESS);
-            enemy.removePotionEffect(PotionEffectType.DARKNESS);
-            enemy.removePotionEffect(PotionEffectType.BLINDNESS);
+        for (com.hfturay.battleplugin.combatservice.PotionGrant grant : given) {
+            grant.take();           // only the night's own effects: anyone else's carry on
         }
+        given.clear();
         world.setTime(DAY);
         for (UUID id : mobs) {
             Entity entity = Bukkit.getEntity(id);

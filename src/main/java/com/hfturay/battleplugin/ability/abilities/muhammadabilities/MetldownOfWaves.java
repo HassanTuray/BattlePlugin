@@ -8,7 +8,7 @@ import com.hfturay.battleplugin.projectileservice.VirtualProjectile;
 import com.hfturay.battleplugin.ability.Activation;
 
 /** Every number comes from abilities.yml (MeltdownOfWaves section), read each time the wave is fired. */
-@RequiresSettings({ "cooldown", "speed", "hitbox", "max-ticks", "damage", "lift", "silence-ticks",
+@RequiresSettings({ "cooldown", "speed", "hitbox", "max-ticks", "damage", "lift",
     "front-offset", "back-reach", "pull-gain", "max-push-speed" })
 public class MetldownOfWaves extends ProjectileAbility {
     public MetldownOfWaves(BattlePlayer owner) {
@@ -23,7 +23,6 @@ public class MetldownOfWaves extends ProjectileAbility {
         MeltdownOfWavesCallback.Settings push = new MeltdownOfWavesCallback.Settings(
             setting("damage"),
             setting("lift"),
-            settingInt("silence-ticks"),
             setting("front-offset"),
             setting("back-reach"),
             setting("pull-gain"),
