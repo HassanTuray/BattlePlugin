@@ -52,7 +52,7 @@ final class AirDomeTask extends ScheduledAbilityTask {
         this.settings = settings;
 
         this.swirl = BattlePlugin.getInstance().getParticleService().follow(owner,
-            new AirDomeSpec(settings.radius(), settings.particleCount()), owner.getPlayer(), settings.durationTicks());
+            new AirDomeSpec(settings.radius(), settings.particleCount()), owner.body(), settings.durationTicks());
     }
 
     @Override
@@ -63,11 +63,11 @@ final class AirDomeTask extends ScheduledAbilityTask {
             return;
         }
 
-        if (age % SPEED_REFRESH_TICKS == 0) {
+        if (age % SPEED_REFRESH_TICKS == 0 && !owner.isClone()) {
             speed = com.hfturay.battleplugin.combatservice.PotionGrant.give(player, new PotionEffect(PotionEffectType.SPEED, SPEED_TICKS, settings.speedAmplifier(), false, false, true));
         }
 
-        Location center = player.getLocation();
+        Location center = owner.location();
         for (Entity target : AOE.getTargets(owner, center, settings.radius())) {
             if (target.getLocation().getY() < center.getY() - BELOW_FEET_LIMIT) {
                 continue;

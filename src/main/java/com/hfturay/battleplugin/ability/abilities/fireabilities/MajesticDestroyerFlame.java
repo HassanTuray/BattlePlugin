@@ -5,7 +5,6 @@ import java.util.List;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.util.Vector;
 
 import com.hfturay.battleplugin.BattlePlugin;
@@ -35,7 +34,7 @@ public class MajesticDestroyerFlame extends Ability {
 
     @Override
     protected Activation onActivate() {
-        Player player = owner.getPlayer();
+        LivingEntity player = owner.body();
         cast(player.getLocation().add(0, 1.0, 0), player.getEyeLocation().getDirection(), player.getLocation().getYaw());
         return Activation.USED;
     }

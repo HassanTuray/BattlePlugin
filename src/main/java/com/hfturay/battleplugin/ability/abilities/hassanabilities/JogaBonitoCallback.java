@@ -17,7 +17,7 @@ import com.hfturay.battleplugin.projectileservice.ProjectileHitResult;
 import com.hfturay.battleplugin.stunservice.Stun;
 
 /**
- * What the ball does when it lands. On a creature: a little damage, a small knockback along the ball's flight, then (once they have
+ * What the ball does when it lands. On a creature: damage by how far it flew, a small knockback along the ball's flight, then (once they have
  * slid a few ticks) their movement is held still for stunTicks, a white flash fills their screen, and the ball starts
  * rolling back to the caster. On a wall or the ground: just a puff.
  */
@@ -26,13 +26,24 @@ final class JogaBonitoCallback implements ProjectileHitCallback {
     /** Ticks the victim is left free to slide back before their movement is locked, so the knockback is seen. */
     private static final int SLIDE_TICKS = 4;
 
+    /** How hard the ball hits, by how far it is from where it was kicked when it hits. */
+    record Damage(Location from, double near, double midDistance, double mid, double farDistance, double far) {
+        double at(Location hit) {
+            double flown = hit.getWorld().equals(from.getWorld()) ? hit.distance(from) : 0;
+            if (flown > farDistance) {
+                return far;
+            }
+            return flown >= midDistance ? mid : near;
+        }
+    }
+
     private final JogaBonito ability;
-    private final double damage;
+    private final Damage damage;
     private final double knockback;
     private final double lift;
     private final int stunTicks;
 
-    JogaBonitoCallback(JogaBonito ability, double damage, double knockback, double lift, int stunTicks) {
+    JogaBonitoCallback(JogaBonito ability, Damage damage, double knockback, double lift, int stunTicks) {
         this.ability = ability;
         this.damage = damage;
         this.knockback = knockback;
@@ -51,7 +62,7 @@ final class JogaBonitoCallback implements ProjectileHitCallback {
             return;
         }
 
-        BattlePlugin.getInstance().getDamageService().damage(owner, victim, damage);
+        BattlePlugin.getInstance().getDamageService().damage(owner, victim, damage.at(at));
 
         // a small shove the way the ball was travelling, with a little pop
         Vector shove = result.getVirtualProjectile().getVelocity().clone().setY(0);

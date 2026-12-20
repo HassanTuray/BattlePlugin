@@ -38,8 +38,9 @@ import com.hfturay.battleplugin.targetingservice.Targets;
  * hover-range behind them. It moves at most move-speed blocks a tick (retreat-speed while backing off), so running does
  * shake it off, but only until the next catch-up.
  *
- * Its body is a small invisible vex that passes through walls; all anyone sees is a few faint white wisps outlining a
- * lumpy, shifting cloud about a block across (drawn here every tick).
+ * Its body is a small invisible vex that passes through walls. Everyone but its owner sees only a few faint white wisps
+ * outlining a lumpy, shifting cloud about a block across (drawn here every tick). Its owner sees it as a thick, dark ball
+ * of black particles, so they can always tell where it is.
  *
  * It never gets closer than min-distance to the target's body (edge to edge): its hitbox would otherwise overlap theirs
  * and cancel their swings and casts. It hurts from just outside that, so touch-range is never less than min-distance.
@@ -67,6 +68,11 @@ public final class AnnoyanceHelper implements Listener {
     private static final double CLOUD_RADIUS = 0.45;
     private static final int WISPS = 7;
     private static final Particle.DustOptions WISP = new Particle.DustOptions(Color.fromRGB(232, 234, 240), 0.35f);
+    /** What its owner sees: a dense black ball. */
+    private static final int OWNER_WISPS = 40;
+    private static final Particle.DustOptions SHADE = new Particle.DustOptions(Color.fromRGB(10, 8, 14), 1.6f);
+    /** Who gets the cloud drawn for them: players this close. */
+    private static final double VIEW_RANGE = 48;
 
     private final Map<UUID, Annoyance> annoyances = new HashMap<>();
     private BukkitTask task;
@@ -340,8 +346,43 @@ public final class AnnoyanceHelper implements Listener {
         Mob mob = annoyance.brain.mob();
         World world = mob.getWorld();
         Location center = mob.getLocation().add(0, mob.getHeight() / 2, 0);
+        Player owner = annoyance.brain.getOwner().getPlayer();
         ThreadLocalRandom random = ThreadLocalRandom.current();
         double t = now * 0.06;
+        boolean smoke = now % 6 == 0;
+        for (Player viewer : world.getPlayers()) {
+            if (viewer.getLocation().distanceSquared(center) > VIEW_RANGE * VIEW_RANGE) {
+                continue;
+            }
+            if (viewer.equals(owner)) {
+                drawForOwner(viewer, annoyance, center, t);
+            } else {
+                drawForOthers(viewer, annoyance, center, t, smoke);
+            }
+        }
+    }
+
+    /** The owner's view: a thick, dark, lumpy ball of black dust with a few black wisps of smoke. */
+    private static void drawForOwner(Player viewer, Annoyance annoyance, Location center, double t) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = 0; i < OWNER_WISPS; i++) {
+            double y = random.nextDouble(-1, 1);
+            double around = random.nextDouble(Math.PI * 2);
+            double flat = Math.sqrt(1 - y * y);
+            double x = flat * Math.cos(around), z = flat * Math.sin(around);
+            double lump = 1 + 0.28 * Math.sin(3 * x + 2 * z + t + annoyance.phaseA)
+                + 0.18 * Math.sin(4 * y - 3 * x + t * 0.7 + annoyance.phaseB);
+            // a solid body: points all through the ball, not only on its skin
+            double r = CLOUD_RADIUS * lump * Math.cbrt(random.nextDouble(0.15, 1));
+            viewer.spawnParticle(Particle.DUST, center.getX() + x * r, center.getY() + y * r * 0.8, center.getZ() + z * r,
+                1, 0, 0, 0, 0, SHADE);
+        }
+        viewer.spawnParticle(Particle.LARGE_SMOKE, center, 1, 0.2, 0.15, 0.2, 0.002);
+    }
+
+    /** Everyone else's view: a few faint white wisps on the edge of the cloud, and now and then a breath of smoke. */
+    private static void drawForOthers(Player viewer, Annoyance annoyance, Location center, double t, boolean smoke) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
         for (int i = 0; i < WISPS; i++) {
             // a random direction on the ball
             double y = random.nextDouble(-1, 1);
@@ -352,11 +393,11 @@ public final class AnnoyanceHelper implements Listener {
             double lump = 1 + 0.28 * Math.sin(3 * x + 2 * z + t + annoyance.phaseA)
                 + 0.18 * Math.sin(4 * y - 3 * x + t * 0.7 + annoyance.phaseB);
             double r = CLOUD_RADIUS * lump;
-            world.spawnParticle(Particle.DUST, center.getX() + x * r, center.getY() + y * r * 0.8, center.getZ() + z * r,
+            viewer.spawnParticle(Particle.DUST, center.getX() + x * r, center.getY() + y * r * 0.8, center.getZ() + z * r,
                 1, 0, 0, 0, 0, WISP);
         }
-        if (now % 6 == 0) {
-            world.spawnParticle(Particle.WHITE_SMOKE, center, 1, 0.18, 0.12, 0.18, 0.002);
+        if (smoke) {
+            viewer.spawnParticle(Particle.WHITE_SMOKE, center, 1, 0.18, 0.12, 0.18, 0.002);
         }
     }
 }

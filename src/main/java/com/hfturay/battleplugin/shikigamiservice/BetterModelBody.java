@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.Plugin;
@@ -15,6 +16,8 @@ import kr.toxicity.model.api.BetterModel;
 import kr.toxicity.model.api.animation.AnimationModifier;
 import kr.toxicity.model.api.bukkit.platform.BukkitAdapter;
 import kr.toxicity.model.api.data.renderer.ModelRenderer;
+import kr.toxicity.model.api.platform.PlatformEntity;
+import kr.toxicity.model.api.profile.ModelProfile;
 import kr.toxicity.model.api.tracker.EntityTracker;
 import kr.toxicity.model.api.tracker.ModelScaler;
 import kr.toxicity.model.api.tracker.TrackerModifier;
@@ -63,6 +66,34 @@ final class BetterModelBody implements Body {
         }
     }
 
+    /**
+     * Puts a player model on the mob, wearing this player's skin. Falls back to BetterModel's own "steve" player model
+     * (which has no walk animation) if ours is not installed, and returns null if neither can be used.
+     */
+    static BetterModelBody tryCreatePlayer(Mob mob, String model, OfflinePlayer skin) {
+        ModelRenderer renderer = BetterModel.limbOrNull(model);
+        if (renderer == null) {
+            BattlePlugin.getInstance().getLogger().warning("BetterModel has no player model named '" + model
+                + "' (copy models/" + model + ".bbmodel to plugins/BetterModel/players and run /bettermodel reload). "
+                + "Using its 'steve' model, which does not walk.");
+            renderer = BetterModel.limbOrNull("steve");
+        }
+        if (renderer == null) {
+            return null;
+        }
+        try {
+            PlatformEntity entity = BukkitAdapter.adapt((org.bukkit.entity.Entity) mob);
+            EntityTracker tracker = skin instanceof Player online
+                ? renderer.create(entity, ModelProfile.of(BukkitAdapter.adapt(online)).asUncompleted(), TrackerModifier.DEFAULT, t -> { })
+                : renderer.create(entity, ModelProfile.of(BukkitAdapter.adapt(skin)), TrackerModifier.DEFAULT, t -> { });
+            return new BetterModelBody(mob, tracker, Map.of());
+        } catch (RuntimeException e) {
+            BattlePlugin.getInstance().getLogger().log(java.util.logging.Level.WARNING,
+                "Could not put a player model on a shikigami. It will be a plain mob.", e);
+            return null;
+        }
+    }
+
     @Override
     public Mob mob() {
         return mob;
@@ -91,6 +122,13 @@ final class BetterModelBody implements Body {
     public void playLooping(String animation) {
         if (!tracker.isClosed()) {
             tracker.animate(animation, AnimationModifier.DEFAULT);
+        }
+    }
+
+    @Override
+    public void stop(String animation) {
+        if (!tracker.isClosed()) {
+            tracker.stopAnimation(animation);
         }
     }
 

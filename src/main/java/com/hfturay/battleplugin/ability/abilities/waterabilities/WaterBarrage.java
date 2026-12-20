@@ -7,10 +7,10 @@ import com.hfturay.battleplugin.ability.RequiresSettings;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 
 /**
- * Fires a few blasts of water in quick succession. Each keeps flying away from the caster while steering toward
- * wherever the caster is looking. Every number comes from abilities.yml (WaterBarrage section), read each time it is cast.
+ * Fires a few blasts of water in quick succession. Each keeps steering toward the spot the caster is looking at,
+ * turning back if it has flown past. Every number comes from abilities.yml (WaterBarrage section), read each time it is cast.
  */
-@RequiresSettings({ "cooldown", "damage", "speed", "hitbox", "max-ticks", "interval-ticks", "count", "trail-ticks", "turn-rate" })
+@RequiresSettings({ "cooldown", "damage", "speed", "hitbox", "max-ticks", "interval-ticks", "count", "trail-ticks", "turn-rate", "range" })
 public class WaterBarrage extends Ability {
 
     public WaterBarrage(BattlePlayer owner) {
@@ -29,7 +29,8 @@ public class WaterBarrage extends Ability {
             Math.max(1, settingInt("interval-ticks")),
             Math.max(1, settingInt("count")),
             Math.max(1, settingInt("trail-ticks")),
-            Math.max(0, Math.min(1, setting("turn-rate"))));
+            Math.max(0, Math.min(1, setting("turn-rate"))),
+            Math.max(1, setting("range")));
 
         BattlePlugin.getInstance().getAbilityScheduler().schedule(new WaterBarrageTask(owner, this, settings));
         return Activation.USED;

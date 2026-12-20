@@ -4,7 +4,7 @@ import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.RayTraceResult;
 import org.bukkit.util.Vector;
 
@@ -23,24 +23,27 @@ public class LaserRepeater extends ScheduledAbilityTask {
     private BattlePlayer owner;
     private double damage;
     private double range;
+    private double raySize;
 
     // Where the beam currently ends. Refreshed once per tick here, so the particle service can read it for free.
     private Location beamEnd;
     private ParticleHandle beam;       // the purple swirl
     private VisualHandle body;         // the light blue beam itself
 
-    public LaserRepeater(int duration, Ability ability, BattlePlayer owner, double damage, double range) {
+    public LaserRepeater(int duration, Ability ability, BattlePlayer owner, double damage, double range,
+                         double raySize) {
         super(duration, ability);
 
         this.owner = owner;
         this.damage = damage;
         this.range = range;
+        this.raySize = raySize;
     }
 
     @Override
     protected void onTick() {
         FluidCollisionMode neverCollide = FluidCollisionMode.NEVER;
-        Entity target = HitScan.HitScanEntitiesQuietly(owner, range, neverCollide);
+        Entity target = HitScan.HitScanEntitiesQuietly(owner, range, neverCollide, raySize);
         updateBeam();
 
         if (target instanceof Damageable) {
@@ -49,7 +52,7 @@ public class LaserRepeater extends ScheduledAbilityTask {
     }
 
     private void updateBeam() {
-        Player player = owner.getPlayer();
+        LivingEntity player = owner.body();
         Location eye = player.getEyeLocation();
         Vector direction = eye.getDirection().normalize();
 
@@ -59,7 +62,7 @@ public class LaserRepeater extends ScheduledAbilityTask {
             range,
             FluidCollisionMode.NEVER,
             false,
-            0.4,
+            raySize,
             // Only things the laser can actually hit end the beam. (It used to stop at ANY entity, which
             // included the beam's own block display, so the beam was cut off right at the muzzle.)
             entity -> Targets.isTargetable(owner, entity)
@@ -94,7 +97,7 @@ public class LaserRepeater extends ScheduledAbilityTask {
     private static final double MUZZLE_FORWARD = 0.5;
     private static final double MUZZLE_BELOW_EYES = 0.45;
 
-    private static Location muzzle(Player player) {
+    private static Location muzzle(LivingEntity player) {
         Location eye = player.getEyeLocation();
         return eye.add(eye.getDirection().multiply(MUZZLE_FORWARD)).subtract(0, MUZZLE_BELOW_EYES, 0);
     }

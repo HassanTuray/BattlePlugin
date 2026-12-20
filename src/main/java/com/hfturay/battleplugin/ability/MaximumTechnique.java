@@ -31,6 +31,12 @@ public abstract class MaximumTechnique extends Ability {
         return null;
     }
 
+    /** A clone's copy goes off without needing or spending chaos. */
+    @Override
+    public void castAsClone() {
+        cast();
+    }
+
     @Override
     protected final Activation onActivate() {
         Activation result = cast();

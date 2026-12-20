@@ -3,7 +3,7 @@ package com.hfturay.battleplugin.ability.abilities.hassanabilities;
 import org.bukkit.Location;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
 import com.hfturay.battleplugin.BattlePlugin;
@@ -17,7 +17,8 @@ import com.hfturay.battleplugin.projectileservice.VirtualProjectile;
 /**
  * Joga Bonito: kicks a soccer ball from the caster's feet, along where they look.
  *
- * If the ball hits a creature it does a little damage, knocks them back a little, holds their movement still for a
+ * If the ball hits a creature it does damage that grows with how far it flew ("damage" up close, "mid-damage" from
+ * "mid-distance" blocks, "far-damage" beyond "far-distance"), knocks them back a little, holds their movement still for a
  * moment and flashes their screen white; then the ball rolls back to the caster and Joga Bonito can be used again at
  * once, with no cooldown. If the ball misses (it hits a wall or the ground, or runs out of range) the cooldown starts.
  * While the ball is out it cannot be kicked again.
@@ -25,7 +26,7 @@ import com.hfturay.battleplugin.projectileservice.VirtualProjectile;
  * Every number comes from abilities.yml (JogaBonito section), read each time the ball is kicked.
  */
 @RequiresSettings({ "cooldown", "speed", "hitbox", "max-ticks", "gravity", "damage", "knockback", "lift", "stun-ticks",
-    "return-speed", "launch-height" })
+    "return-speed", "launch-height", "mid-distance", "mid-damage", "far-distance", "far-damage" })
 public class JogaBonito extends ProjectileAbility {
 
     private boolean out = false;       // the ball is flying or rolling back
@@ -46,7 +47,7 @@ public class JogaBonito extends ProjectileAbility {
     @Override
     protected Activation onActivate() {
         double gravity = setting("gravity");
-        Player player = owner.getPlayer();
+        LivingEntity player = owner.body();
 
         // from launch-height blocks above the feet (a little in front, so it does not start inside the caster),
         // flying where they look
@@ -61,7 +62,9 @@ public class JogaBonito extends ProjectileAbility {
             settingInt("max-ticks"),
             owner,
             setting("hitbox"),
-            new JogaBonitoCallback(this, setting("damage"), setting("knockback"), setting("lift"), settingInt("stun-ticks")),
+            new JogaBonitoCallback(this, new JogaBonitoCallback.Damage(start.clone(), setting("damage"),
+                setting("mid-distance"), setting("mid-damage"), setting("far-distance"), setting("far-damage")),
+                setting("knockback"), setting("lift"), settingInt("stun-ticks")),
             particles
         );
         ball.setVisual(HassanVisuals.SOCCER_BALL);          // removed the moment the ball ends

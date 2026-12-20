@@ -1,6 +1,7 @@
 package com.hfturay.battleplugin.shikigamiservice;
 
 import java.util.UUID;
+import java.util.function.Function;
 
 import org.bukkit.Bukkit;
 import org.bukkit.attribute.Attribute;
@@ -45,6 +46,11 @@ public class BrainShikigami extends Shikigami {
     private boolean busy = false;
 
     public BrainShikigami(Mob mob, BattlePlayer owner, ShikigamiSpec spec) {
+        this(mob, owner, spec, dressed -> ShikigamiBodies.create(dressed, spec.model(), spec.animations()));
+    }
+
+    /** @param dress gives the mob its body, for one whose look is more than a model name (a player with a skin). */
+    public BrainShikigami(Mob mob, BattlePlayer owner, ShikigamiSpec spec, Function<Mob, Body> dress) {
         super(mob, owner);
         this.spec = spec;
         this.lastAttackAge = -spec.attackInterval();
@@ -53,7 +59,7 @@ public class BrainShikigami extends Shikigami {
 
         // The mob is set up first (a model copies its name for the name tag), then dressed in its body.
         configureShikigami(mob, owner);
-        this.body = ShikigamiBodies.create(mob, spec.model(), spec.animations());
+        this.body = dress.apply(mob);
         if (body.providesNametag()) {
             mob.setCustomNameVisible(false);
         }

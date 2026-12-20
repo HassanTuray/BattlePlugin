@@ -29,7 +29,7 @@ final class WaterTrail {
     static TempBlocks leave(BattlePlayer owner, Location from, Location to, int ticks) {
         Vector step = to.toVector().subtract(from.toVector());
         int samples = Math.max(1, (int) Math.ceil(step.length() / SAMPLE));
-        Location eye = owner.getPlayer().getEyeLocation();
+        Location eye = owner.eyeLocation();
 
         Set<BlockPos> cells = new LinkedHashSet<>();
         for (int i = 1; i <= samples; i++) {

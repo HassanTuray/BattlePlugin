@@ -26,8 +26,13 @@ public abstract class Shikigami {
         this.name = name;
     }
 
+    /** Null for a shikigami that belongs to nobody (a training dummy). */
     public BattlePlayer getOwner() {
         return this.owner;
+    }
+
+    public boolean isOwnedBy(java.util.UUID player) {
+        return owner != null && owner.getPlayer().getUniqueId().equals(player);
     }
 
     public void kill() {

@@ -122,6 +122,7 @@ public final class FunhouseGame {
     private final BattlePlayer owner;
     private final LetItRoll letItRoll;
 
+    private Domain domain;
     private State state = State.WAITING;
     private int stateTicks = 0;
     private int outcomeTicks = 0;
@@ -155,6 +156,21 @@ public final class FunhouseGame {
         return GAMES.get(caster);
     }
 
+    /**
+     * True while this player is in a Funhouse whose dice are rolling (spinning, or showing the result): nobody there,
+     * the caster included, can be hurt then. Damage is only possible while waiting to roll and while a round plays out.
+     */
+    public static boolean noDamage(Player player) {
+        for (FunhouseGame game : GAMES.values()) {
+            if ((game.state == State.ROLLING || game.state == State.REVEAL)
+                && (player.getUniqueId().equals(game.casterId)
+                    || (game.domain != null && game.domain.caughtPlayers().contains(player)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** Starts the game in this domain. Null if the caster is not a battle player. */
     static FunhouseGame start(Domain d, ToDoubleFunction<String> cfg, FunhouseEffects.Settings look) {
         BattlePlayer owner = PlayerLogger.getBattlePlayer(d.caster().getUniqueId());
@@ -178,6 +194,7 @@ public final class FunhouseGame {
     // ------------------------------------------------------------------------------------------------ the round loop
 
     private void begin(Domain d) {
+        this.domain = d;
         // The domain silenced everyone for its whole length. The game handles silence itself from here on: only while
         // waiting and rolling (and in a large straight), so the victims can fight back during the outcomes.
         for (Player enemy : d.enemies()) {

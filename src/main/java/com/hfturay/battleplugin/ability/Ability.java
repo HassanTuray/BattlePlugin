@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.hfturay.battleplugin.BattlePlugin;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
+import com.hfturay.battleplugin.cloneservice.CloneService;
 import com.hfturay.battleplugin.combatservice.AbilityUseLog;
 import com.hfturay.battleplugin.cooldownservice.CooldownService;
 import com.hfturay.battleplugin.cooldownservice.SilenceService;
@@ -108,6 +109,10 @@ public abstract class Ability {
             if (log != null) {
                 log.record(id, getClass());
             }
+            CloneService clones = cloneService();
+            if (clones != null && !owner.isClone()) {
+                clones.mirror(owner, this);
+            }
         }
         if (result == Activation.USED) {
             startCooldown();
@@ -117,6 +122,9 @@ public abstract class Ability {
 
     /** Starts this ability's cooldown for its owner. For abilities (and their repeaters) that return USED_NO_COOLDOWN. */
     public void startCooldown() {
+        if (owner.isClone()) {
+            return;     // a clone's copy of a move never puts the player's own on cooldown
+        }
         // abilities.yml may set the cooldown (in seconds); otherwise the value in the code is used
         double seconds = tuned("cooldown", Double.NaN);
         int ticks = Double.isNaN(seconds) ? cooldownTicks : (int) Math.round(seconds * 20);
@@ -173,6 +181,12 @@ public abstract class Ability {
     protected AbilityUseLog useLog() {
         BattlePlugin plugin = BattlePlugin.getInstance();
         return plugin == null ? null : plugin.getAbilityUseLog();
+    }
+
+    /** Who copies the move onto clones. Null without a running plugin (the tests). */
+    protected CloneService cloneService() {
+        BattlePlugin plugin = BattlePlugin.getInstance();
+        return plugin == null ? null : plugin.getCloneService();
     }
 
     protected SilenceService silenceService() {
@@ -241,6 +255,23 @@ public abstract class Ability {
 
     public BattlePlayer getOwner() {
         return this.owner;
+    }
+
+    /** False for a move clones leave alone, because it only does something to whoever casts it. */
+    public boolean copiedByClones() {
+        return true;
+    }
+
+    /** Casts the move for a clone (this instance's owner is the clone's caster): no cooldown and no chaos. */
+    public void castAsClone() {
+        if (blockedReason() == null) {
+            onActivate();
+        }
+    }
+
+    /** Takes on whatever buffs the player's own copy of the move has right now. */
+    public void copyStateFrom(Ability original) {
+        this.damageBonus = original.damageBonus;
     }
 
     private boolean lent = false;

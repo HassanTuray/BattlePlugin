@@ -47,7 +47,7 @@ public class OrbThrow extends ProjectileAbility {
         virtualProjectile.setStopOnHitPlayer(false);
         launch();
 
-        OrbThrowRepeater repeater = new OrbThrowRepeater(maxTicks, virtualProjectile, owner.getPlayer().getEyeLocation(), this,
+        OrbThrowRepeater repeater = new OrbThrowRepeater(maxTicks, virtualProjectile, owner.eyeLocation(), this,
             orbCallback, setting("homing-distance"), setting("turn-strength"),
             setting("homing-damage-multiplier"), setting("catch-radius"));
         AbilityScheduler abilityScheduler = BattlePlugin.getInstance().getAbilityScheduler();

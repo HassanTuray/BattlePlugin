@@ -1,5 +1,7 @@
 package com.hfturay.battleplugin.battleplayer;
 
+import org.bukkit.Location;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -34,7 +36,15 @@ public class BattlePlayer {
     private final AbilityLoadout loadout = new AbilityLoadout();
 
     public BattlePlayer(Player player) {
+        this(player, true);
+    }
+
+    /** `withItems` false is for a clone's caster, which never holds anything. */
+    protected BattlePlayer(Player player, boolean withItems) {
         this.bukkitPlayer = player;
+        if (!withItems) {
+            return;
+        }
 
         this.attackItem = new AttackItem(this);
         this.mobilityItem = new MobilityItem(this);
@@ -49,6 +59,31 @@ public class BattlePlayer {
     // Can just return the player whenever we want members from this
     public Player getPlayer() {
         return this.bukkitPlayer;
+    }
+
+    /** What moves come out of: the player, or for a clone's caster the clone. */
+    public LivingEntity body() {
+        return bukkitPlayer;
+    }
+
+    /** True for the caster a clone uses to copy a move. */
+    public boolean isClone() {
+        return false;
+    }
+
+    /** What a hit of this much from this caster really does. A clone's hits are weaker than the player's. */
+    public double scaleDamage(double amount) {
+        return amount;
+    }
+
+    /** Where a move is cast from. */
+    public final Location location() {
+        return body().getLocation();
+    }
+
+    /** Where a move is aimed from. */
+    public final Location eyeLocation() {
+        return body().getEyeLocation();
     }
 
     public AbilityLoadout getLoadout() {

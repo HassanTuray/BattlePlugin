@@ -8,10 +8,12 @@ import java.util.Map;
 import com.hfturay.battleplugin.ability.Ability;
 import com.hfturay.battleplugin.ability.abilities.airabilities.AirDome;
 import com.hfturay.battleplugin.ability.abilities.airabilities.SonicBoom;
+import com.hfturay.battleplugin.ability.abilities.airabilities.Typhoon;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.EarthDome;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.Earthquake;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.StubbornEarth;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.BlastOff;
+import com.hfturay.battleplugin.ability.abilities.fireabilities.Eruption;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.MajesticDestroyerFlame;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.Tsunami;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.WaterBarrage;
@@ -29,8 +31,8 @@ final class Elements {
     static {
         ALL.put("water", List.of(WaterPrison.class, WaterBarrage.class, Tsunami.class));
         ALL.put("earth", List.of(EarthDome.class, StubbornEarth.class, Earthquake.class));
-        ALL.put("fire", List.of(BlastOff.class, MajesticDestroyerFlame.class));
-        ALL.put("air", List.of(AirDome.class, SonicBoom.class));
+        ALL.put("fire", List.of(BlastOff.class, MajesticDestroyerFlame.class, Eruption.class));
+        ALL.put("air", List.of(AirDome.class, SonicBoom.class, Typhoon.class));
     }
 
     /** The abilities of the element with this name (any case), or null if there is no such element. */

@@ -85,6 +85,7 @@ public class PlayerLogger implements Listener {
     private static void applyVitals(Player bukkitPlayer) {
         BattlePlugin plugin = BattlePlugin.getInstance();
         bukkitPlayer.setFoodLevel(plugin.getSettings().foodLevel());
+        com.hfturay.battleplugin.ability.abilities.marcusabilities.ToilAndTrouble.clearLeftover(bukkitPlayer);
 
         AttributeInstance maxHealth = bukkitPlayer.getAttribute(Attribute.GENERIC_MAX_HEALTH);
         if (maxHealth != null) {

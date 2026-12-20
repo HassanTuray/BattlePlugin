@@ -31,6 +31,11 @@ public class StubbornEarth extends Ability {
     }
 
     @Override
+    public boolean copiedByClones() {
+        return false;
+    }
+
+    @Override
     protected Activation onActivate() {
         Player player = owner.getPlayer();
         int duration = settingInt("duration-ticks");

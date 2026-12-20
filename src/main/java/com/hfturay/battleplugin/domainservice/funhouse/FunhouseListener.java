@@ -11,7 +11,9 @@ import org.bukkit.entity.Projectile;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
+import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
@@ -97,6 +99,16 @@ public final class FunhouseListener implements Listener {
             if (hit.getUniqueId().equals(caster)) {
                 event.setIntensity(hit, 0);
             }
+        }
+    }
+
+    /** While the dice are rolling nobody in the Funhouse takes damage, whatever it comes from (the void excepted). */
+    @EventHandler(priority = EventPriority.HIGHEST, ignoreCancelled = true)
+    public void onAnyDamage(EntityDamageEvent event) {
+        if (event.getEntity() instanceof Player player && event.getCause() != EntityDamageEvent.DamageCause.VOID
+            && event.getCause() != EntityDamageEvent.DamageCause.KILL
+            && event.getCause() != EntityDamageEvent.DamageCause.SUICIDE && FunhouseGame.noDamage(player)) {
+            event.setCancelled(true);
         }
     }
 

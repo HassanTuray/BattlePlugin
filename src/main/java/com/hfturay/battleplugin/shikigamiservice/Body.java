@@ -25,6 +25,10 @@ public interface Body {
     default void playLooping(String animation) {
     }
 
+    /** Stops an animation started with playLooping(). */
+    default void stop(String animation) {
+    }
+
     /** Take the visuals away (the mob itself is removed by the service). */
     void remove();
 

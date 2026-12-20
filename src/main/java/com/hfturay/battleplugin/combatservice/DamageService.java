@@ -2,6 +2,7 @@ package com.hfturay.battleplugin.combatservice;
 
 import java.util.EnumSet;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import org.bukkit.entity.Damageable;
 import org.bukkit.entity.Entity;
@@ -46,6 +47,7 @@ public final class DamageService implements Listener {
     private final ImmunityService immunity;
     private final Dealer dealer;
     private int dealing = 0;
+    private BiConsumer<BattlePlayer, Entity> beforeHit = (attacker, victim) -> { };
 
     public DamageService(ImmunityService immunity) {
         this(immunity, (victim, amount, source) -> {
@@ -60,6 +62,11 @@ public final class DamageService implements Listener {
     public DamageService(ImmunityService immunity, Dealer dealer) {
         this.immunity = immunity;
         this.dealer = dealer;
+    }
+
+    /** Told just before each hit lands (clones use it so their hits are not swallowed by each other's). */
+    public void setBeforeHit(BiConsumer<BattlePlayer, Entity> beforeHit) {
+        this.beforeHit = beforeHit;
     }
 
     /**
@@ -88,10 +95,16 @@ public final class DamageService implements Listener {
             return false;
         }
 
+        if (attacker != null) {
+            amount = attacker.scaleDamage(amount);          // a clone's hits are weaker
+        }
+
         Entity source = attacker == null ? null : attacker.getPlayer();
         if (source != null && source.equals(victim)) {
             source = null;    // hurting yourself is not an attack
         }
+
+        beforeHit.accept(attacker, victim);
 
         Vector before = vanillaKnockback || source == null ? null : victim.getVelocity().clone();
 

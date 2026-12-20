@@ -87,7 +87,7 @@ final class NathanParticles {
 
     /** Where a swing's slash is drawn: halfway between caster and target, a block up, facing the way the caster looks. */
     static Location midpoint(BattlePlayer owner, Entity target) {
-        Location ownerLocation = owner.getPlayer().getLocation();
+        Location ownerLocation = owner.location();
         Location targetLocation = target.getLocation();
         return ownerLocation.clone().add(targetLocation).multiply(0.5).add(0, 1.0, 0);
     }

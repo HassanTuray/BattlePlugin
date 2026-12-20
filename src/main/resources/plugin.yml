@@ -28,9 +28,16 @@ commands:
     permission: battleplugin.admin
 
   chaos:
-    description: Show chaos, or (admins) set or add it
-    usage: "/chaos [player]  or  /chaos set|add <player> <amount>"
+    description: Show chaos, or (admins) set, add or clear it
+    usage: "/chaos [player]  or  /chaos set|add <player> <amount>  or  /chaos clear [player|all]"
+  clearchaos:
+    description: Empty the chaos bar (no player = yourself, all = everyone online)
+    usage: "/clearchaos [player|all]"
+    permission: battleplugin.admin
 
+  dummy:
+    description: Spawn or remove training dummies, for trying out moves and combos
+    usage: "/dummy spawn [health] [--speed n] [--wander] [--reset [seconds]] [--respawn] [--skin player]  or  /dummy remove [all]"
   spawnmobs:
     description: Spawn random zombies, skeletons and wither skeletons around you (testing)
     usage: "/spawnmobs [type] [count] [radius]"

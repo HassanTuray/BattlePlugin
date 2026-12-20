@@ -16,7 +16,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import com.hfturay.battleplugin.ability.Activation;
 
 /** Every number comes from abilities.yml (Laser section). damage is dealt every tick the beam is on someone. */
-@RequiresSettings({ "cooldown", "duration-ticks", "range", "damage" })
+@RequiresSettings({ "cooldown", "duration-ticks", "range", "damage", "ray-size" })
 public class Laser extends HitScanAbility {
 
     public Laser(BattlePlayer owner) {
@@ -28,7 +28,8 @@ public class Laser extends HitScanAbility {
     @Override
     protected Activation onActivate() {
         AbilityScheduler abilityScheduler = BattlePlugin.getInstance().getAbilityScheduler();
-        LaserRepeater laserDamage = new LaserRepeater(settingInt("duration-ticks"), this, owner, setting("damage"), setting("range"));
+        LaserRepeater laserDamage = new LaserRepeater(settingInt("duration-ticks"), this, owner, setting("damage"), setting("range"),
+            setting("ray-size"));
         abilityScheduler.schedule(laserDamage);
 
         return Activation.USED;

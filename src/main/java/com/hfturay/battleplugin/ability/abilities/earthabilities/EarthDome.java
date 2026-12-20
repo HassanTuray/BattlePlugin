@@ -38,6 +38,11 @@ public class EarthDome extends Ability {
     }
 
     @Override
+    public boolean copiedByClones() {
+        return false;
+    }
+
+    @Override
     protected Activation onActivate() {
         double radius = setting("radius");
         double thickness = setting("thickness");

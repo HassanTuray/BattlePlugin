@@ -92,7 +92,7 @@ public final class ShikigamiService implements Listener {
         int count = 0;
         for (Shikigami shikigami : active) {
             if (shikigami.countsTowardLimit()
-                    && shikigami.getOwner().getPlayer().getUniqueId().equals(owner) && shikigami.getMob().isValid()) {
+                    && shikigami.isOwnedBy(owner) && shikigami.getMob().isValid()) {
                 count++;
             }
         }
@@ -143,6 +143,10 @@ public final class ShikigamiService implements Listener {
         Shikigami shikigami = trackedFor(event.getEntity());
         LivingEntity wanted = event.getTarget();
         if (shikigami == null || wanted == null || shikigami.mayTarget(wanted)) {
+            return;
+        }
+        if (shikigami.getOwner() == null) {
+            event.setCancelled(true);       // nobody's (a training dummy): it goes after no one
             return;
         }
         Player instead = null;
@@ -279,7 +283,7 @@ public final class ShikigamiService implements Listener {
     /** Ends everything this player summoned (they left). */
     public void killOwnedBy(UUID owner) {
         for (Shikigami shikigami : new ArrayList<>(active)) {
-            if (shikigami.getOwner().getPlayer().getUniqueId().equals(owner)) {
+            if (shikigami.isOwnedBy(owner)) {
                 shikigami.kill();
                 active.remove(shikigami);
                 end(shikigami, true, EndReason.OWNER_LEFT);

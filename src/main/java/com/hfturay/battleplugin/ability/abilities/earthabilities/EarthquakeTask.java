@@ -95,7 +95,7 @@ final class EarthquakeTask extends ScheduledAbilityTask {
         this.owner = owner;
         this.settings = settings;
 
-        Location at = owner.getPlayer().getLocation();
+        Location at = owner.location();
         this.world = at.getWorld();
         this.floorY = groundBelow(at, 24);
         this.origin = new Location(world, at.getX(), floorY, at.getZ());
@@ -290,7 +290,9 @@ final class EarthquakeTask extends ScheduledAbilityTask {
 
     /** Adds anyone now in the zone to the ones being shaken; they stay shaken until the quake is over. */
     private void findShaken() {
-        shaking.add(owner.getPlayer().getUniqueId());
+        if (!owner.isClone()) {     // the caster's own quake already shakes them
+            shaking.add(owner.getPlayer().getUniqueId());
+        }
         for (Player player : world.getPlayers()) {
             if (!shaking.contains(player.getUniqueId()) && Targets.isTargetable(owner, player)) {
                 Location at = player.getLocation();

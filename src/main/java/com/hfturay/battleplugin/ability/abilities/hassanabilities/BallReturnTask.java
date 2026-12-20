@@ -4,7 +4,7 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
 import com.hfturay.battleplugin.BattlePlugin;
@@ -39,7 +39,7 @@ final class BallReturnTask extends ScheduledAbilityTask {
 
     @Override
     protected void onTick() {
-        Player player = owner.getPlayer();
+        LivingEntity player = owner.body();
         if (player == null || !player.isValid() || player.getWorld() != position.getWorld()) {
             cancel();
             return;
@@ -72,7 +72,7 @@ final class BallReturnTask extends ScheduledAbilityTask {
     @Override
     protected void onFinish() {
         stopVisual();
-        Player player = owner.getPlayer();
+        LivingEntity player = owner.body();
         if (player != null && player.isValid()) {
             player.getWorld().playSound(player.getLocation(), Sound.BLOCK_WOOL_HIT, SoundCategory.PLAYERS, 1.0f, 1.4f);
         }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.bukkit.Bukkit;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.entity.Mob;
 
 /**
@@ -18,6 +19,20 @@ public final class ShikigamiBodies {
     public static Body create(Mob mob, String model, Map<String, List<String>> animations) {
         if (model != null && !model.isBlank() && Bukkit.getPluginManager().isPluginEnabled("BetterModel")) {
             Body body = BetterModelBody.tryCreate(mob, model, animations);
+            if (body != null) {
+                return body;
+            }
+        }
+        return new VanillaBody(mob);
+    }
+
+    /**
+     * A Minecraft player body wearing `skin`, from a BetterModel player model (plugins/BetterModel/players). Without
+     * BetterModel it is the plain mob.
+     */
+    public static Body createPlayer(Mob mob, String model, OfflinePlayer skin) {
+        if (Bukkit.getPluginManager().isPluginEnabled("BetterModel")) {
+            Body body = BetterModelBody.tryCreatePlayer(mob, model, skin);
             if (body != null) {
                 return body;
             }

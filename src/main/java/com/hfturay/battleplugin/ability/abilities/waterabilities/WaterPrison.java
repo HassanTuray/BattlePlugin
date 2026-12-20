@@ -31,9 +31,11 @@ public class WaterPrison extends Ability {
 
     @Override
     protected Activation onActivate() {
-        List<Entity> targets = AOE.getTargets(owner, owner.getPlayer().getLocation(), setting("range"));
+        List<Entity> targets = AOE.getTargets(owner, owner.location(), setting("range"));
         if (targets.isEmpty()) {
-            owner.getPlayer().sendActionBar(Component.text("No targets in range", NamedTextColor.GRAY).decorate(TextDecoration.BOLD));
+            if (!owner.isClone()) {
+                owner.getPlayer().sendActionBar(Component.text("No targets in range", NamedTextColor.GRAY).decorate(TextDecoration.BOLD));
+            }
             return Activation.FAILED;
         }
 

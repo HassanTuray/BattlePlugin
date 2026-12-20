@@ -20,7 +20,7 @@ public class HitScan {
 
     /** The player being looked at, or null. */
     public static Entity HitScanPlayer(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode) {
-        RayTraceResult result = trace(battlePlayer, distance, collisionMode);
+        RayTraceResult result = trace(battlePlayer, distance, collisionMode, PERFECT_RAY);
         if (result == null || !(result.getHitEntity() instanceof Player)) {
             return null;
         }
@@ -32,8 +32,7 @@ public class HitScan {
      * (It used to be a combined entity-and-block ray, so a mob in front hid the block behind it.)
      */
     public static Block HitScanBlock(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode) {
-        Player player = battlePlayer.getPlayer();
-        Location eye = player.getEyeLocation();
+        Location eye = battlePlayer.eyeLocation();
         RayTraceResult result = eye.getWorld().rayTraceBlocks(eye, eye.getDirection(), distance, collisionMode, IGNORE_PASSABLE_BLOCKS);
         if (result == null) {
             return null;
@@ -43,8 +42,14 @@ public class HitScan {
 
     /** The target being looked at, or null. Tells the player when there is none. Use for button-press abilities. */
     public static Entity HitScanEntities(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode) {
-        Entity target = HitScanEntitiesQuietly(battlePlayer, distance, collisionMode);
-        if (target == null) {
+        return HitScanEntities(battlePlayer, distance, collisionMode, PERFECT_RAY);
+    }
+
+    /** The same with the ray's own thickness (blocks added round every target's hitbox; bigger = easier to hit). */
+    public static Entity HitScanEntities(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode,
+                                         double raySize) {
+        Entity target = HitScanEntitiesQuietly(battlePlayer, distance, collisionMode, raySize);
+        if (target == null && !battlePlayer.isClone()) {
             battlePlayer.getPlayer().sendActionBar(Component.text("No Targets Found", NamedTextColor.AQUA).decorate(TextDecoration.BOLD));
         }
         return target;
@@ -52,17 +57,22 @@ public class HitScan {
 
     /** Same, without the message. Use for things that check every tick, like the Laser. */
     public static Entity HitScanEntitiesQuietly(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode) {
-        RayTraceResult result = trace(battlePlayer, distance, collisionMode);
+        return HitScanEntitiesQuietly(battlePlayer, distance, collisionMode, PERFECT_RAY);
+    }
+
+    public static Entity HitScanEntitiesQuietly(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode,
+                                                double raySize) {
+        RayTraceResult result = trace(battlePlayer, distance, collisionMode, raySize);
         if (result == null) {
             return null;
         }
         return result.getHitEntity();
     }
 
-    private static RayTraceResult trace(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode) {
-        Player player = battlePlayer.getPlayer();
-        Location eye = player.getEyeLocation();
+    private static RayTraceResult trace(BattlePlayer battlePlayer, double distance, FluidCollisionMode collisionMode,
+                                        double raySize) {
+        Location eye = battlePlayer.eyeLocation();
         return eye.getWorld().rayTrace(eye, eye.getDirection(), distance, collisionMode,
-            IGNORE_PASSABLE_BLOCKS, PERFECT_RAY, entity -> Targets.isTargetable(battlePlayer, entity));
+            IGNORE_PASSABLE_BLOCKS, Math.max(0, raySize), entity -> Targets.isTargetable(battlePlayer, entity));
     }
 }

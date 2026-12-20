@@ -21,6 +21,8 @@ resource-pack:
     - "https://raw.githubusercontent.com/HassanTuray/BattlePlugin/main/resourcepack/ChaosBar.zip"
     # the Seattle Mist fog: a shader that turns the game's fog into white mist while the domain asks for it
     - "https://raw.githubusercontent.com/HassanTuray/BattlePlugin/main/resourcepack/MistFog.zip"
+    # the sun and moon of Domain: Kaleidoscope
+    - "https://raw.githubusercontent.com/HassanTuray/BattlePlugin/main/resourcepack/Kaleidoscope.zip"
 
 # Chaos: the energy bar on the experience bar. Gained by dealing damage and kills, lost on death.
 # Later, domain expansions will need a full bar. Above "full" the bar stays full but the number keeps counting.
@@ -28,7 +30,7 @@ chaos:
   full: 100
   # chaos per heart of damage dealt (1 heart = 2 health)
   per-heart: 1
-  kill-gain: 10
-  death-loss: 15
+  kill-gain: 25
+  death-loss: 10
   # false = only damage to players counts, so hitting mobs cannot farm chaos (true for testing)
   count-non-player-damage: false

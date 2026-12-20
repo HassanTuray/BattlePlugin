@@ -9,6 +9,7 @@ import org.bukkit.entity.Player;
 
 import com.hfturay.battleplugin.BattlePlugin;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
+import com.hfturay.battleplugin.dummyservice.DummyService;
 import com.hfturay.battleplugin.targetingservice.Targets;
 
 /** The ready-made ways a shikigami can choose its target. Combine them with orElse. */
@@ -16,14 +17,14 @@ public final class Targeting {
     private Targeting() { }
 
     /**
-     * Something a shikigami may attack: a player or another player's shikigami that the owner is allowed to hit.
-     * Ordinary animals and monsters are left alone.
+     * Something a shikigami may attack: a player, another player's shikigami or a training dummy that the owner is
+     * allowed to hit. Ordinary animals and monsters are left alone.
      */
     public static boolean isEnemy(BattlePlayer owner, Entity entity) {
         if (!Targets.isTargetable(owner, entity)) {
             return false;
         }
-        return entity instanceof Player || Targets.shikigamiOwnerOf(entity) != null;
+        return entity instanceof Player || Targets.shikigamiOwnerOf(entity) != null || DummyService.isDummy(entity);
     }
 
     private static List<LivingEntity> candidates(BrainShikigami self, double range) {

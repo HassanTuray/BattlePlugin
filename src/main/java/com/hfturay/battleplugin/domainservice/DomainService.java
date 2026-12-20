@@ -143,6 +143,13 @@ public final class DomainService implements Listener {
         private final Set<UUID> bounced = new java.util.HashSet<>();
         private final List<BlockPos> clearing = new ArrayList<>();      // blocks inside the dome still to be turned to air
         private final List<TempBlocks> placed = new ArrayList<>();
+        // the floor, wall and roof on their own, so they can be repainted while the domain stands
+        private final List<BlockPos> shellSpots = new ArrayList<>();
+        private List<TempBlocks> skin = new ArrayList<>();      // the sets (also in placed) that show the shell now
+        private final List<TempBlocks> oldSkin = new ArrayList<>();
+        private final List<BlockPos> unpainted = new ArrayList<>();
+        private BlockPattern paint;
+        private int paintPerTick;
         private final BlockData data;
         private final BlockData air = Material.AIR.createBlockData();
         private int clearPerTick;
@@ -201,6 +208,24 @@ public final class DomainService implements Listener {
 
         public World world() {
             return center.getWorld();
+        }
+
+        /**
+         * Changes what the dome's floor, wall and roof are made of, sweeping from the floor up over sweepTicks. The
+         * pattern gets each block's offset from the block the caster stood in (null = the dome's own block). Only
+         * while the domain is ACTIVE.
+         */
+        public void repaint(BlockPattern pattern, int sweepTicks) {
+            if (phase != Phase.ACTIVE || pattern == null) {
+                return;
+            }
+            oldSkin.addAll(skin);
+            skin = new ArrayList<>();
+            unpainted.clear();
+            unpainted.addAll(shellSpots);
+            unpainted.sort(java.util.Comparator.comparingInt(BlockPos::y));
+            paint = pattern;
+            paintPerTick = Math.max(1, (int) Math.ceil(unpainted.size() / (double) Math.max(1, sweepTicks)));
         }
 
         /** The block the caster stood in when casting (its corner). The floor is one block below. */
@@ -808,6 +833,7 @@ public final class DomainService implements Listener {
                 case SCENE -> watchScene(domain);
                 case ACTIVE -> {
                     domain.tick++;
+                    paintStep(domain);
                     if (domain.tick >= domain.spec.durationTicks()) {
                         beginEnding(domain);
                     }
@@ -837,7 +863,36 @@ public final class DomainService implements Listener {
             byBlock.computeIfAbsent(blockFor(domain, pos), k -> new ArrayList<>()).add(pos);
         }
         for (Map.Entry<BlockData, List<BlockPos>> group : byBlock.entrySet()) {
-            domain.placed.add(BattlePlugin.getInstance().getTempBlockService().place(group.getValue(), group.getKey(), 0));
+            TempBlocks placed = BattlePlugin.getInstance().getTempBlockService().place(group.getValue(), group.getKey(), 0);
+            domain.placed.add(placed);
+            domain.skin.add(placed);
+        }
+        domain.shellSpots.addAll(batch);
+    }
+
+    /** One slice of a repaint: the new colour goes on top, and once it covers everything the old one is taken away. */
+    private void paintStep(Domain domain) {
+        if (domain.paint == null) {
+            return;
+        }
+        List<BlockPos> slice = domain.unpainted.subList(0, Math.min(domain.paintPerTick, domain.unpainted.size()));
+        Map<BlockData, List<BlockPos>> byBlock = new java.util.LinkedHashMap<>();
+        for (BlockPos pos : slice) {
+            BlockData data = domain.paint.at(pos.x() - domain.center.getBlockX(), pos.y() - domain.center.getBlockY(),
+                pos.z() - domain.center.getBlockZ());
+            byBlock.computeIfAbsent(data == null ? domain.data : data, k -> new ArrayList<>()).add(pos);
+        }
+        slice.clear();
+        for (Map.Entry<BlockData, List<BlockPos>> group : byBlock.entrySet()) {
+            TempBlocks painted = BattlePlugin.getInstance().getTempBlockService().place(group.getValue(), group.getKey(), 0);
+            domain.placed.add(painted);
+            domain.skin.add(painted);
+        }
+        if (domain.unpainted.isEmpty()) {
+            domain.paint = null;
+            domain.placed.removeAll(new java.util.HashSet<>(domain.oldSkin));
+            domain.oldSkin.forEach(TempBlocks::remove);     // covered by the new layer, so nothing changes to look at
+            domain.oldSkin.clear();
         }
     }
 

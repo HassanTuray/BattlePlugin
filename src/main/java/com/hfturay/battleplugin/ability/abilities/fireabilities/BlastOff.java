@@ -21,6 +21,11 @@ public class BlastOff extends Ability {
     }
 
     @Override
+    public boolean copiedByClones() {
+        return false;
+    }
+
+    @Override
     protected Activation onActivate() {
         BlastOffTask.Settings settings = new BlastOffTask.Settings(
             settingInt("duration-ticks"),

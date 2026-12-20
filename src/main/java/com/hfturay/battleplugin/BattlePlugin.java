@@ -13,6 +13,8 @@ import com.hfturay.battleplugin.chaosservice.ChaosService;
 import com.hfturay.battleplugin.commandservice.AbilityCommands;
 import com.hfturay.battleplugin.commandservice.ChaosCommand;
 import com.hfturay.battleplugin.commandservice.CutsceneCommand;
+import com.hfturay.battleplugin.commandservice.DummyCommand;
+import com.hfturay.battleplugin.dummyservice.DummyService;
 import com.hfturay.battleplugin.commandservice.SpawnMobsCommand;
 import com.hfturay.battleplugin.cutsceneservice.CutsceneService;
 import com.hfturay.battleplugin.domainservice.DomainService;
@@ -36,6 +38,7 @@ import com.hfturay.battleplugin.projectileservice.ProjectileService;
 import com.hfturay.battleplugin.serversetup.HungerLogger;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.AnnoyanceHelper;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.GuyHelper;
+import com.hfturay.battleplugin.cloneservice.CloneService;
 import com.hfturay.battleplugin.combatservice.AbilityUseLog;
 import com.hfturay.battleplugin.shikigamiservice.ShikigamiService;
 import com.hfturay.battleplugin.stunservice.StunService;
@@ -63,6 +66,7 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
     private NeverendingNightService neverendingNightService;
     private MalwareService malwareService;
     private GuyHelper guyHelper;
+    private CloneService cloneService;
     private AnnoyanceHelper annoyanceHelper;
     private final AbilityUseLog abilityUseLog = new AbilityUseLog();
     private KitService kitService;
@@ -127,6 +131,8 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         silenceService = new SilenceService();
         immunityService = new ImmunityService();
         damageService = new DamageService(immunityService);
+        cloneService = new CloneService();
+        damageService.setBeforeHit(cloneService::beforeHit);
         stunService = new StunService(immunityService, getLogger());
         tempBlockService = new TempBlockService(new BukkitBlocks(),
             TempBlockService.journalFor(new File(getDataFolder(), "tempblocks.yml"), getLogger()), Bukkit::getCurrentTick, getLogger());
@@ -169,10 +175,12 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
         malwareService = new MalwareService();
         pm.registerEvents(malwareService, this);
         pm.registerEvents(new com.hfturay.battleplugin.domainservice.funhouse.FunhouseListener(), this);
+        pm.registerEvents(new com.hfturay.battleplugin.ability.abilities.fireabilities.EruptionListener(), this);
         guyHelper = new GuyHelper();
         pm.registerEvents(guyHelper, this);
         annoyanceHelper = new AnnoyanceHelper();
         pm.registerEvents(annoyanceHelper, this);
+        pm.registerEvents(cloneService, this);
         resourcePackService.reload(getConfig());
         pm.registerEvents(visualService, this);
         pm.registerEvents(new DeathLogger(), this);
@@ -223,6 +231,11 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
             ChaosCommand chaosHandler = new ChaosCommand(chaosService);
             chaosCommand.setExecutor(chaosHandler);
             chaosCommand.setTabCompleter(chaosHandler);
+            PluginCommand clearChaosCommand = getCommand("clearchaos");
+            if (clearChaosCommand != null) {
+                clearChaosCommand.setExecutor(chaosHandler);
+                clearChaosCommand.setTabCompleter(chaosHandler);
+            }
         }
 
         PluginCommand spawnMobsCommand = getCommand("spawnmobs");
@@ -239,6 +252,19 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
             CutsceneCommand cutsceneHandler = new CutsceneCommand(cutsceneService);
             cutsceneCommand.setExecutor(cutsceneHandler);
             cutsceneCommand.setTabCompleter(cutsceneHandler);
+        }
+
+        // training dummies: /dummy
+        DummyService dummyService = new DummyService(shikigamiService);
+        dummyService.start(this);
+        pm.registerEvents(dummyService, this);
+        PluginCommand dummyCommand = getCommand("dummy");
+        if (dummyCommand == null) {
+            getLogger().warning("Command /dummy is missing from plugin.yml");
+        } else {
+            DummyCommand dummyHandler = new DummyCommand(dummyService);
+            dummyCommand.setExecutor(dummyHandler);
+            dummyCommand.setTabCompleter(dummyHandler);
         }
 
         KitCommands kitCommands = new KitCommands(this);
@@ -342,6 +368,10 @@ public class BattlePlugin extends org.bukkit.plugin.java.JavaPlugin {
 
     public MalwareService getMalwareService() {
         return malwareService;
+    }
+
+    public CloneService getCloneService() {
+        return cloneService;
     }
 
     public GuyHelper getGuyHelper() {

@@ -6,11 +6,11 @@ import com.hfturay.battleplugin.visualservice.BlockModel;
 import com.hfturay.battleplugin.visualservice.VisualSpec;
 
 /** Pink!'s block-based effects, one constant per effect. Its particle effects are in PinkParticles. */
-final class PinkVisuals {
+public final class PinkVisuals {
     private PinkVisuals() {}
 
     /** How far above the bomb's middle the tip of the fuse is, before scaling; PinkParticles puts the flame there. */
-    static final double FUSE_TIP = 0.38;
+    public static final double FUSE_TIP = 0.38;
     /** The thrown bomb: about 1.1 blocks across, big enough for its face to read. */
     static final double BOMB_SCALE = 2.2;
     /** MichaelBomb's bomb: the same bomb, about 3 blocks across, that Pink! hangs from like a balloon. */
@@ -37,6 +37,16 @@ final class PinkVisuals {
 
     /** The bomb at this scale. */
     private static VisualSpec bomb(double scale) {
+        BlockModel.Builder bomb = bombShape(scale);
+        face(bomb);
+        return bomb.build();
+    }
+
+    /**
+     * The ball and its fuse, with no face and not yet built, for a move that puts its own things on the bomb (Sticky
+     * Bomb's slime).
+     */
+    public static BlockModel.Builder bombShape(double scale) {
         BlockModel.Builder bomb = BlockModel.builder().scale(scale).level();
 
         // the ball: a cube, the same cube tipped 45 degrees each way, and a wide and a tall slab, which read as round
@@ -48,7 +58,11 @@ final class PinkVisuals {
 
         // the fuse, leaning a little to one side
         bomb.part(Material.GRAY_CONCRETE, 0.015, 0.335, 0, 0.03, 0.09, 0.03, 0, -20);
+        return bomb;
+    }
 
+    /** Pink!'s derpy face, on the front of the ball. */
+    private static void face(BlockModel.Builder bomb) {
         // the eyes: two small black ovals, set wide
         bomb.part(Material.BLACK_CONCRETE, -0.065, 0.06, FACE_Z, 0.035, 0.06, FACE_DEPTH);
         bomb.part(Material.BLACK_CONCRETE, 0.065, 0.06, FACE_Z, 0.035, 0.06, FACE_DEPTH);
@@ -68,7 +82,6 @@ final class PinkVisuals {
             line(bomb, x - 0.016, top, x, top - 0.042);
             line(bomb, x + 0.016, top, x, top - 0.042);
         }
-        return bomb.build();
     }
 
     /** The smile's height at x: a U whose corners are higher than its middle. */

@@ -111,6 +111,7 @@ public final class TempBlockService {
                     }
                     cell = new Cell(original);
                     cells.put(pos, cell);
+                    dirty = true;       // the journal only lists originals, so only a new one needs writing
                 }
                 cell.layers.add(group);
                 blocks.set(pos, data);
@@ -129,7 +130,6 @@ public final class TempBlockService {
 
         group.positions = placed;
         groups.add(group);
-        dirty = true;
         return group;
     }
 
@@ -151,6 +151,7 @@ public final class TempBlockService {
                 if (cell.layers.isEmpty()) {
                     blocks.set(pos, cell.original);
                     cells.remove(pos);
+                    dirty = true;
                 } else {
                     blocks.set(pos, cell.shown());
                 }
@@ -159,10 +160,10 @@ public final class TempBlockService {
                 if (cell.layers.isEmpty()) {
                     stale.put(pos, cell.original);
                     cells.remove(pos);
+                    dirty = true;
                 }
             }
         }
-        dirty = true;
         try {
             onRestored.accept(group.positions);
         } catch (RuntimeException e) {

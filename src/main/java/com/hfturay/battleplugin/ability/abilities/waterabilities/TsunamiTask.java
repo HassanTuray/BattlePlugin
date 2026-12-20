@@ -88,7 +88,7 @@ final class TsunamiTask extends ScheduledAbilityTask {
         this.owner = owner;
         this.settings = settings;
 
-        Location at = owner.getPlayer().getLocation();
+        Location at = owner.location();
         this.world = at.getWorld();
         Vector look = at.getDirection().setY(0);
         if (look.lengthSquared() < 1.0E-6) {

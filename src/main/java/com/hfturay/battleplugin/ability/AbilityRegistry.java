@@ -13,15 +13,20 @@ import com.hfturay.battleplugin.ability.abilities.aliabilities.CheeseSandwichAnd
 import com.hfturay.battleplugin.ability.abilities.aliabilities.Laser;
 import com.hfturay.battleplugin.ability.abilities.aliabilities.PharahRocket;
 import com.hfturay.battleplugin.ability.abilities.aliabilities.Teleport;
+import com.hfturay.battleplugin.ability.abilities.damonabilities.Clones;
 import com.hfturay.battleplugin.ability.abilities.damonabilities.Disengage;
 import com.hfturay.battleplugin.ability.abilities.damonabilities.Homebrew;
 import com.hfturay.battleplugin.ability.abilities.damonabilities.LandMine;
 import com.hfturay.battleplugin.ability.abilities.damonabilities.Lazer;
+import com.hfturay.battleplugin.ability.abilities.damonabilities.Swap1;
+import com.hfturay.battleplugin.ability.abilities.damonabilities.Swap2;
 import com.hfturay.battleplugin.ability.abilities.damonabilities.SwitchOnALazer;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyAOE;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyDomain;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.NeverendingNight;
+import com.hfturay.battleplugin.ability.abilities.domainabilities.Die;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.Funhouse;
+import com.hfturay.battleplugin.ability.abilities.domainabilities.Kaleidoscope;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.SeattleMist;
 import com.hfturay.battleplugin.ability.abilities.domainabilities.TitansWrath;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyFallDamageImmunity;
@@ -35,16 +40,19 @@ import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyStunFloat;
 import com.hfturay.battleplugin.ability.abilities.dummyabilities.DummyStunLock;
 import com.hfturay.battleplugin.ability.abilities.airabilities.AirDome;
 import com.hfturay.battleplugin.ability.abilities.airabilities.SonicBoom;
+import com.hfturay.battleplugin.ability.abilities.airabilities.Typhoon;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.EarthDome;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.Earthquake;
 import com.hfturay.battleplugin.ability.abilities.earthabilities.StubbornEarth;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.BlastOff;
+import com.hfturay.battleplugin.ability.abilities.fireabilities.Eruption;
 import com.hfturay.battleplugin.ability.abilities.fireabilities.MajesticDestroyerFlame;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.Tsunami;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.WaterBarrage;
 import com.hfturay.battleplugin.ability.abilities.waterabilities.WaterPrison;
 import com.hfturay.battleplugin.ability.abilities.genericabilities.Adrenaline;
 import com.hfturay.battleplugin.ability.abilities.genericabilities.Brick;
+import com.hfturay.battleplugin.ability.abilities.genericabilities.SixShooter;
 import com.hfturay.battleplugin.ability.abilities.genericabilities.Leap;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.ExplosiveGravityBomb;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.Hysteria;
@@ -53,10 +61,17 @@ import com.hfturay.battleplugin.ability.abilities.hassanabilities.Malware;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.MarkRaijin;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.Shilajit;
 import com.hfturay.battleplugin.ability.abilities.hassanabilities.UseRaijin;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.LineOfAction;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.NauseousGas;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.Projection;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.Refining;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.StickyBomb;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.ToilAndTrouble;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.TouchAShadow;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.AnthraxPackage;
-import com.hfturay.battleplugin.ability.abilities.muhammadabilities.MetldownOfWaves;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.PipeBomb;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.RevolutionarySpirit;
+import com.hfturay.battleplugin.ability.abilities.muhammadabilities.SonataForTheFallen;
 import com.hfturay.battleplugin.ability.abilities.muhammadabilities.Shortcut;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.EndIt;
 import com.hfturay.battleplugin.ability.abilities.shikigamiabilities.MichaelBomb;
@@ -123,22 +138,31 @@ public final class AbilityRegistry {
         register(AbilitySlot.ATTACK, BigBang.class, "PersonalSpace");
         register(AbilitySlot.ATTACK, PipeBomb.class);
         register(AbilitySlot.ATTACK, AnthraxPackage.class);
-        register(AbilitySlot.ATTACK, MetldownOfWaves.class, "MeltdownOfWaves");
+        // Sonata For The Fallen replaced Meltdown of Waves, so loadouts that still name the old move get the new one
+        register(AbilitySlot.ATTACK, SonataForTheFallen.class, "MeltdownOfWaves", "MetldownOfWaves");
         register(AbilitySlot.ATTACK, OrbThrow.class);
         register(AbilitySlot.ATTACK, ThreeHits.class);
         register(AbilitySlot.ATTACK, GrandSlam.class);
         register(AbilitySlot.ATTACK, Malware.class);
         register(AbilitySlot.ATTACK, JogaBonito.class);
         register(AbilitySlot.ATTACK, DamascusSlash.class);
+        register(AbilitySlot.ATTACK, Clones.class);
+        register(AbilitySlot.ATTACK, SixShooter.class);
+        register(AbilitySlot.ATTACK, StickyBomb.class);
+        register(AbilitySlot.ATTACK, NauseousGas.class);
+        register(AbilitySlot.ATTACK, TouchAShadow.class);
 
         // mobility item
         register(AbilitySlot.MOBILITY, Leap.class);
+        register(AbilitySlot.MOBILITY, LineOfAction.class);
         register(AbilitySlot.MOBILITY, Disengage.class);
         register(AbilitySlot.MOBILITY, Teleport.class);
         register(AbilitySlot.MOBILITY, Shortcut.class);
         register(AbilitySlot.MOBILITY, StrongLeap.class);
         register(AbilitySlot.MOBILITY, MarkRaijin.class);
         register(AbilitySlot.MOBILITY, UseRaijin.class);
+        register(AbilitySlot.MOBILITY, Swap1.class);
+        register(AbilitySlot.MOBILITY, Swap2.class);
 
         // buff item
         register(AbilitySlot.BUFF, Adrenaline.class);
@@ -147,6 +171,7 @@ public final class AbilityRegistry {
         register(AbilitySlot.BUFF, RevolutionarySpirit.class);
         register(AbilitySlot.BUFF, TheAscended.class);
         register(AbilitySlot.BUFF, Shilajit.class);
+        register(AbilitySlot.BUFF, Refining.class);
 
         // elemental item
         register(AbilitySlot.ELEMENTAL, WaterPrison.class);
@@ -160,6 +185,8 @@ public final class AbilityRegistry {
         // natural disasters, one per element: they cost chaos (see MaximumTechnique)
         register(AbilitySlot.ELEMENTAL, Tsunami.class);
         register(AbilitySlot.ELEMENTAL, Earthquake.class);
+        register(AbilitySlot.ELEMENTAL, Typhoon.class);
+        register(AbilitySlot.ELEMENTAL, Eruption.class);
 
         // shikigami item (breeze rod)
         register(AbilitySlot.SHIKIGAMI, SummonWarrior.class, "Warrior");
@@ -167,6 +194,7 @@ public final class AbilityRegistry {
         register(AbilitySlot.SHIKIGAMI, SummonPink.class, "Pink");
         register(AbilitySlot.SHIKIGAMI, EndIt.class);          // lent to Pink!'s owner while Pink! is out
         register(AbilitySlot.SHIKIGAMI, SummonAnnoyance.class, "Annoyance");
+        register(AbilitySlot.SHIKIGAMI, Projection.class);
 
         // domain item (amethyst shard)
         register(AbilitySlot.DOMAIN, NeverendingNight.class);
@@ -174,14 +202,18 @@ public final class AbilityRegistry {
         register(AbilitySlot.DOMAIN, DummyDomain.class);
         register(AbilitySlot.DOMAIN, SeattleMist.class);
         register(AbilitySlot.DOMAIN, Funhouse.class);
+        register(AbilitySlot.DOMAIN, Die.class);
+        register(AbilitySlot.DOMAIN, Kaleidoscope.class);
 
         // maximum techniques (also on the amethyst shard; they cost chaos, see MaximumTechnique)
         register(AbilitySlot.DOMAIN, ExplosiveGravityBomb.class);
         register(AbilitySlot.DOMAIN, Hysteria.class);
         register(AbilitySlot.DOMAIN, MichaelBomb.class);      // needs Pink! out
+        register(AbilitySlot.DOMAIN, ToilAndTrouble.class);
 
         // bundles (every part must be registered above)
         bundle("FlyingRaijin", MarkRaijin.class, UseRaijin.class);
+        bundle("ShadowClones", Clones.class, Swap1.class, Swap2.class);
 
         // test abilities
         register(AbilitySlot.ATTACK, DummyAOE.class);

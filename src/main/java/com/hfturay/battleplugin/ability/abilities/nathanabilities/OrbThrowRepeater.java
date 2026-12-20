@@ -1,7 +1,7 @@
 package com.hfturay.battleplugin.ability.abilities.nathanabilities;
 
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.util.Vector;
 
 import com.hfturay.battleplugin.ability.Ability;
@@ -42,7 +42,7 @@ public class OrbThrowRepeater extends ScheduledAbilityTask {
         }
 
         double distanceTraveled = projectile.getLocation().toVector().subtract(launchLocation.toVector()).length();
-        Player player = projectile.getOwner().getPlayer();
+        LivingEntity player = projectile.getOwner().body();
         Location playerLocation = player.getLocation().add(0, 1.5, 0);
 
         if (distanceTraveled >= homingDistance && !homing) {

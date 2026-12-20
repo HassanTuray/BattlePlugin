@@ -12,6 +12,7 @@ import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
+import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.util.Vector;
 
@@ -23,7 +24,6 @@ import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.combatservice.Knockback;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
 import com.hfturay.battleplugin.shikigamiservice.EndReason;
-import com.hfturay.battleplugin.shikigamiservice.Targeting;
 import com.hfturay.battleplugin.targetingservice.AOE;
 import com.hfturay.battleplugin.targetingservice.Targets;
 
@@ -35,10 +35,13 @@ import com.hfturay.battleplugin.targetingservice.Targets;
  * its owner, staying within follow-distance, until one turns up. The blast kills Pink!, which starts the summon's
  * cooldown (see SummonPink). If it has been running at enemies for max-ticks without reaching one, it blows up where
  * it is.
+ * Which kinds of thing it runs at are switches in abilities.yml (1 = yes, 0 = no): target-players, target-shikigami,
+ * target-hostile (monsters) and target-other-mobs (animals, villagers and anything else that can be hit).
  * Every number comes from abilities.yml (EndIt section), read when it is used.
  */
 @RequiresSettings({ "cooldown", "height", "grow-ticks", "speed", "target-range", "follow-distance", "max-ticks",
-    "radius", "damage", "horizontal-force", "lift" })
+    "radius", "damage", "horizontal-force", "lift", "target-players", "target-shikigami", "target-hostile",
+    "target-other-mobs" })
 public class EndIt extends Ability {
     /** How tall the pink model is at normal size, in blocks (a player is 2). */
     private static final double MODEL_HEIGHT = 2.0;
@@ -95,6 +98,10 @@ public class EndIt extends Ability {
         private final double speed = setting("speed");
         private final double targetRange = setting("target-range");
         private final double followDistance = setting("follow-distance");
+        private final boolean wantPlayers = setting("target-players") >= 0.5;
+        private final boolean wantShikigami = setting("target-shikigami") >= 0.5;
+        private final boolean wantHostile = setting("target-hostile") >= 0.5;
+        private final boolean wantOther = setting("target-other-mobs") >= 0.5;
         private int age = 0;
         private int chargeTicks = 0;               // ticks spent running at an enemy (following does not count)
 
@@ -159,9 +166,8 @@ public class EndIt extends Ability {
         }
 
         /**
-         * The closest enemy to Pink! within target-range: a player or another player's shikigami that the owner may
-         * hit, or a hostile mob (so it has something to run at with no other players around). Never the owner, their
-         * own shikigami, or passive animals.
+         * The closest wanted target to Pink! within target-range (see wanted): players, other players' shikigami,
+         * hostile mobs and other mobs, each only if its switch is on. Never the owner or their own shikigami.
          */
         private LivingEntity nearestEnemy(Mob mob) {
             LivingEntity best = null;
@@ -170,7 +176,7 @@ public class EndIt extends Ability {
                 if (!(entity instanceof LivingEntity living) || !stillThere(living)) {
                     continue;
                 }
-                if (!Targeting.isEnemy(owner, living) && !(living instanceof Enemy)) {
+                if (!wanted(living)) {
                     continue;
                 }
                 double distance = living.getLocation().distanceSquared(mob.getLocation());
@@ -180,6 +186,17 @@ public class EndIt extends Ability {
                 }
             }
             return best;
+        }
+
+        /** Whether this is a kind of thing the switches say Pink! should run at (it is already known to be hittable). */
+        private boolean wanted(LivingEntity entity) {
+            if (entity instanceof Player) {
+                return wantPlayers;
+            }
+            if (Targets.shikigamiOwnerOf(entity) != null) {
+                return wantShikigami;
+            }
+            return entity instanceof Enemy ? wantHostile : wantOther;
         }
 
         private boolean stillThere(LivingEntity entity) {

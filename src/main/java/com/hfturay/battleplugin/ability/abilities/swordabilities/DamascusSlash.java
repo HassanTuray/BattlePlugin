@@ -40,7 +40,7 @@ public class DamascusSlash extends ProjectileAbility {
         this.virtualProjectile = virtualProjectile;
         launch();
 
-        owner.getPlayer().getWorld().playSound(owner.getPlayer().getLocation(), Sound.ENTITY_PLAYER_ATTACK_SWEEP,
+        owner.body().getWorld().playSound(owner.location(), Sound.ENTITY_PLAYER_ATTACK_SWEEP,
             SoundCategory.PLAYERS, 1.2f, 1.3f);
         return Activation.USED;
     }

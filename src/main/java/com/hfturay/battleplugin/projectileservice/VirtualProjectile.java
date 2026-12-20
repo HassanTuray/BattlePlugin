@@ -89,7 +89,7 @@ public class VirtualProjectile {
         ProjectileHitCallback callback,
         ParticleSpec particles)
     {
-        this(owner.getPlayer().getEyeLocation(), owner.getPlayer().getEyeLocation().getDirection(),
+        this(owner.eyeLocation(), owner.eyeLocation().getDirection(),
             speed, maxTicks, owner, hitbox, callback, particles);
     }
 

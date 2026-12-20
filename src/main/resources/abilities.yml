@@ -36,12 +36,13 @@ PharahRocket:
 Laser:
   cooldown: 15
   duration-ticks: 140    # how long the beam stays on
-  range: 9
+  range: 17
   damage: 1              # dealt EVERY tick the beam is on someone
+  ray-size: 0.25         # how thick the beam is for hitting: blocks added round everyone's hitbox (0 = pinpoint, 0.5 = forgiving, 1 = very wide)
 
 BigBang:                 # shown in game as "Personal Space"
   cooldown: 7
-  radius: 5
+  radius: 8
   damage: 5
   horizontal-force: 1.2
   lift: 0.6
@@ -56,7 +57,6 @@ CheeseSandwichAndTangerines:
   amplifier: 2           # invisibility, regeneration, absorption and speed all use this level
 
 # ---- Muhammad ----
-
 PipeBomb:
   cooldown: 18
   speed: 2.0
@@ -80,7 +80,7 @@ AnthraxPackage:
   y-bound: 1
   z-bound: 4
   damage: 2              # dealt each time the cloud pulses
-  effect-ticks: 100      # how long slowness, poison and wither last after each pulse
+  effect-ticks: 40      # how long slowness, poison and wither last after each pulse
   slow-amplifier: 2
   poison-amplifier: 1
   wither-amplifier: 1
@@ -89,19 +89,31 @@ AnthraxPackage:
   zombie-lifetime-ticks: 400
   zombie-resistance: 3   # their damage resistance level
 
-MeltdownOfWaves:
-  cooldown: 6
-  speed: 0.6             # how fast the wave travels
-  max-ticks: 100
-  hitbox: 5              # how far from the wave's path a target is still caught
-  damage: 1              # dealt EVERY tick a target is in the wave
-  lift: 0.05             # small upward push so targets slide instead of dragging
-  silence-ticks: 30      # NO LONGER USED: the wave does not silence. Only kept for the plugin version before; safe to delete
-  # The push follows the wave: it tries to keep every target this far ahead of the wave's middle.
-  front-offset: 1.0      # where targets are held, in blocks ahead of the wave's middle
-  back-reach: 1.5        # a target further behind the middle than this has been passed and is let go
-  pull-gain: 0.5         # how hard it corrects a target's position (higher = tighter, 0 = fixed speed)
-  max-push-speed: 1.2    # the fastest it will ever push a target (blocks per tick)
+SonataForTheFallen:
+  cooldown: 8                 # seconds before the next movement, once one has landed (also after the third)
+  fail-cooldown: 30           # seconds when a movement misses; the Sonata starts again at the first
+  # ---- movement 1: Elegy of Frost, a cone of ice ----
+  frost-range: 5              # how long the cone is, in blocks
+  frost-angle: 35             # half the width of the cone, in degrees
+  frost-damage: 4             # health points (4 = two hearts)
+  frost-slow-ticks: 200       # Slowness (200 = 10 seconds)
+  frost-slow-amplifier: 1     # its level minus one (1 = Slowness II)
+  # ---- movement 2: Pyroclastic Dirge, a trail of magma ----
+  dirge-length: 10            # how far it shoots out, in blocks
+  dirge-width: 3              # how wide it is
+  dirge-extend-ticks: 8       # how long it takes to shoot out
+  dirge-linger-ticks: 30      # how long the trail stays to be seen after that
+  dirge-damage: 5             # health points to everyone it runs over (5 = two and a half hearts)
+  dirge-fire-ticks: 100       # and how long they burn (100 = 5 seconds)
+  # ---- movement 3: Requiem of the Fallen Star, a meteor on the block you aim at ----
+  requiem-range: 40           # how far away you can aim, in blocks
+  requiem-delay-ticks: 20     # the flames show, then the meteor lands this much later (20 = 1 second)
+  requiem-inner-radius: 3     # within this many blocks of it ...
+  requiem-inner-damage: 10    # ... health points (10 = five hearts)
+  requiem-outer-radius: 5     # farther out, up to this many blocks ...
+  requiem-outer-damage: 6     # ... health points (6 = three hearts)
+  requiem-buff-ticks: 400     # if it hurt anyone you get Speed and Regeneration this long (400 = 20 seconds)
+  requiem-buff-amplifier: 0   # their level minus one (0 = level I)
 
 Shortcut:
   cooldown: 10           # starts when you use the shortcut, not when you place it
@@ -113,7 +125,7 @@ Shortcut:
 
 RevolutionarySpirit:
   cooldown: 60
-  health-threshold: 16   # can only be used at or below this health (2 = one heart)
+  health-threshold: 10   # can only be used at or below this health (2 = one heart)
   duration-ticks: 300
   strength-amplifier: 2
   resistance-amplifier: 2
@@ -122,8 +134,8 @@ RevolutionarySpirit:
 # ---- Elemental item (blaze rod) ----
 
 WaterPrison:
-  cooldown: 20
-  range: 10              # entities within this many blocks of you each get a water block sent after them
+  cooldown: 12
+  range: 13              # entities within this many blocks of you each get a water block sent after them
   speed: 2.0             # blocks per tick the water block homes in at
   hitbox: 1.0            # how close counts as a hit
   max-ticks: 30          # a water block that has not connected by now gives up
@@ -138,22 +150,23 @@ WaterBarrage:
   damage: 2              # health points per hit (2 = one heart)
   count: 3               # how many blasts are fired
   interval-ticks: 10     # ticks between launches (10 = half a second)
-  speed: 1.5             # blocks per tick each blast travels
-  hitbox: 0.8            # how close to a player counts as a hit
-  max-ticks: 40          # a blast that has not hit anything by now disappears
+  speed: 0.65             # blocks per tick each blast travels
+  hitbox: 1            # how close to a player counts as a hit
+  max-ticks: 100          # a blast that has not hit anything by now disappears
   trail-ticks: 3         # how long the water a blast leaves behind it stays before it is removed
-  turn-rate: 0.15        # how sharply a blast bends toward where you look each tick (0 = straight line, 1 = snaps to your aim)
+  turn-rate: 0.5        # how sharply a blast turns toward the spot you look at each tick (0 = straight line, 1 = snaps to it)
+  range: 30             # looking at open air, the blasts head for the point this many blocks out
 
 # Water's natural disaster (elemental item): a curling wave of real water that rolls the way you face, then crashes.
 Tsunami:
-  cooldown: 0
+  cooldown: 30
   chaos-cost: 25              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
   width: 30                   # how wide the wave is (blocks)
   height: 15                  # how tall it is at the crest
   depth: 10                   # how thick it is, front to back
   travel: 25                  # how many blocks it rolls before crashing
   ticks-per-block: 2          # its speed: ticks to move one block (2 = 10 blocks a second, bigger = slower)
-  damage: 1                   # health points each time (1 = half a heart)
+  damage: 2                   # health points each time (1 = half a heart)
   damage-interval-ticks: 20   # how often it hurts someone in the water (20 = every second)
   push: 0.45                  # how hard the water carries people along (blocks per tick, 0 = no push)
 
@@ -180,13 +193,13 @@ EarthDome:
   radius: 10             # radius of the dome, in blocks (the top half of a sphere, centred on your feet)
   thickness: 1.5         # how thick the wall is, in blocks (below about 1.5 can leave diagonal gaps)
   duration-ticks: 300    # how long the dome stands (300 = 15 seconds)
-  resistance-amplifier: 0  # resistance level for the caster while inside (0 = Resistance I, 1 = Resistance II)
+  resistance-amplifier: 2  # resistance level for the caster while inside (0 = Resistance I, 1 = Resistance II)
 
 StubbornEarth:
   cooldown: 25
   duration-ticks: 200    # how long the effect lasts (200 = 10 seconds)
-  resistance-amplifier: 3  # the caster's resistance level (0 = Resistance I, so 3 = Resistance IV)
-  slow-amplifier: 2      # the caster's slowness level (0 = Slowness I, so 2 = Slowness III)
+  resistance-amplifier: 4  # the caster's resistance level (0 = Resistance I, so 3 = Resistance IV)
+  slow-amplifier: 0      # the caster's slowness level (0 = Slowness I, so 2 = Slowness III)
   radius: 5              # radius of the swirling sphere of crumbs, in blocks
   count: 40              # crumbs drawn per tick (more = denser sphere, more particle load)
 
@@ -214,6 +227,19 @@ MajesticDestroyerFlame:
   count: 150             # flames drawn per tick (more = denser fire, more particle load)
   smoke-count: 60        # puffs of campfire smoke in the ball that bursts in front of you when you cast
 
+# Fire's natural disaster (elemental item): a volcanic blast where you stand that hurts, throws back and blinds everyone it
+# reaches, and hurls magma and scorched rock into the air. It never hurts you.
+Eruption:
+  cooldown: 30
+  chaos-cost: 25              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  radius: 20                  # how far the blast reaches (blocks)
+  damage: 8                   # health points, once, to everyone it reaches (8 = 4 hearts)
+  knockback: 1.6              # how hard it throws people away from you at the middle (weaker towards the edge)
+  lift: 0.6                   # how hard it throws them up (also weaker towards the edge)
+  blindness-ticks: 20         # how long it blinds them (20 = 1 second)
+  blast-ticks: 8              # how long the blast takes to spread to the edge (the sooner, the more like one big bang)
+  debris-count: 70            # how many blocks of magma and rock are hurled out
+
 # ---- Air ----
 
 AirDome:
@@ -224,7 +250,7 @@ AirDome:
   speed-amplifier: 19    # your speed level (0 = Speed I, so 19 = Speed XX / level 20)
   push-strength: 0.9     # how hard everyone inside is pushed away from you, in blocks per tick
   push-lift: 0.25        # how much they are lifted off the ground while being pushed
-  damage-interval-ticks: 10   # ticks between hits on someone the dome keeps pushing (10 matches the server hit cooldown)
+  damage-interval-ticks: 15   # ticks between hits on someone the dome keeps pushing (10 matches the server hit cooldown)
   count: 60              # puffs of wind drawn per tick (more = denser dome, more particle load)
 
 SonicBoom:
@@ -235,6 +261,27 @@ SonicBoom:
   max-ticks: 20          # a blast that has hit nothing by now disappears (20 ticks at speed 3 = 60 blocks)
   knockback: 3.0         # how hard the victim is thrown back along the blast, in blocks per tick
   lift: 0.4              # how far up the victim is thrown while going back
+
+# Air's natural disaster (elemental item): a great spiral of wind on you that drags everyone nearby in and round, and hurts them.
+Typhoon:
+  cooldown: 40
+  chaos-cost: 25              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  duration-ticks: 100         # how long it blows (200 = 10 seconds)
+  radius: 40                  # how far from you it reaches (blocks)
+  height: 30                  # and how far up or down (blocks)
+  damage: 1                   # health points each time, for anyone damage-distance or more from you (2 = 1 heart)
+  near-damage: 2              # health points each time for anyone closer than that (3 = 1.5 hearts)
+  damage-distance: 15         # the distance (blocks) from you where the damage changes: damage at this far or farther, near-damage closer
+  damage-interval-ticks: 30   # how often it hurts someone it has caught (20 = every second)
+  pull: 0.2                   # how hard it draws people in towards you (blocks per tick)
+  swirl: 0.45                 # how hard it whips them round you (blocks per tick)
+  lift: 0.08                  # how much it lifts them off the ground as it spins them
+  core-radius: 5              # people are not drawn in closer than this; they keep circling
+  fling-radius: 8             # someone this close to you for fling-delay-ticks gets thrown out of the column
+  fling-delay-ticks: 30       # how long they must stay that close first (30 = 1.5 seconds, 0 = never fling: they stay stuck in the swirl)
+  fling-speed: 1.4            # how hard they are thrown outwards (blocks per tick)
+  fling-lift: 0.7             # and upwards
+  fling-free-ticks: 30        # after a fling the wind leaves them alone this long (30 = 1.5 seconds) so they can get clear; then it takes them again
 
 # ---- Generic kit ----
 
@@ -269,7 +316,7 @@ Disengage:
 
 Homebrew:
   cooldown: 13
-  speed: 0.7             # blocks per tick
+  speed: 0.9             # blocks per tick
   max-ticks: 200         # how long it flies before it disappears
   hitbox: 0.5            # how close to a player counts as a hit
   gravity: 0.03          # blocks it drops every tick
@@ -278,22 +325,105 @@ Homebrew:
   radius: 5              # splash radius where it lands, in blocks
 
 LandMine:
-  cooldown: 5
-  range: 5               # how far away you can plant it, looking at a block
+  cooldown: 2
+  range: 6               # how far away you can plant it, looking at a block
   radius: 5              # how close someone must come to set it off, and how far the blast reaches
-  duration-ticks: 100    # how long it stays armed (100 = 5 seconds)
+  duration-ticks: 160    # how long it stays armed (100 = 5 seconds)
   damage: 4              # health points to everyone in the blast
   knockback: 1.2         # how hard everyone in the blast is thrown away from it
 
 Lazer:
   cooldown: 8
-  range: 10              # how far the beam reaches, in blocks
+  range: 20              # how far the beam reaches, in blocks
   damage: 5              # health points
+  ray-size: 0.15         # how thick the beam is for hitting: blocks added round everyone's hitbox (0 = pinpoint, 0.5 = forgiving, 1 = very wide)
+
+SixShooter:
+  cooldown: 5            # reload time: starts once all 6 bullets are fired
+  range: 50              # how far a bullet reaches, in blocks
+  damage: 1              # health points per bullet (1 = half a heart)
+  ray-size: 0.25         # how thick a bullet is for hitting: blocks added round everyone's hitbox (0 = pinpoint, 0.5 = forgiving, 1 = very wide)
+
+StickyBomb:
+  cooldown: 7
+  speed: 1.5             # blocks per tick when thrown (an ender pearl is 1.5)
+  gravity: 0.03          # how much it drops every tick (an ender pearl drops 0.03; 0 = flies straight)
+  hitbox: 0.6            # how close it has to fly to someone to stick to them, in blocks
+  max-ticks: 100         # how long it flies before it disappears
+  fuse-ticks: 60         # ticks from sticking to the explosion (60 = 3 seconds)
+  radius: 2              # blast reach: round the one it is stuck to, or round the spot on a block
+  damage: 4              # health points (2 = one heart)
+  knockback: 0.5         # push from the blast (0 = none)
+
+NauseousGas:
+  cooldown: 14
+  radius: 5              # how far the gas reaches round you, in blocks
+  duration-ticks: 60     # how long the gas stays round you (60 = 3 seconds)
+  effect-ticks: 80       # how long the poison lasts once someone is caught (80 = 4 seconds)
+  interval-ticks: 20     # how often the poison hurts (20 = once a second)
+  damage: 4              # health points over the whole poison (4 = two hearts)
+
+TouchAShadow:
+  cooldown: 14
+  speed: 1.6             # blocks per tick
+  gravity: 0             # how much it drops every tick (0 = flies straight)
+  hitbox: 0.5            # how close to a player counts as a hit
+  max-ticks: 60          # how long it flies before it disappears (60 = 3 seconds)
+  damage: 3              # health points (3 = one and a half hearts)
+  blindness-ticks: 20    # how long they are blinded (20 = 1 second)
+  silence-ticks: 40      # how long they cannot use abilities (40 = 2 seconds)
+
+Refining:
+  cooldown: 30
+  duration-ticks: 200    # how long the other moves are upgraded (200 = 10 seconds)
+  effect-ticks: 100      # how long the resistance lasts (100 = 5 seconds)
+  resistance-amplifier: 1       # 0 = Resistance I, 1 = Resistance II
+  sticky-blasts: 3       # how many times Sticky Bomb explodes
+  sticky-gap-ticks: 10   # time between those explosions (10 = half a second)
+  gas-burst-damage: 2    # extra damage when Nauseous Gas poison ends (2 = one heart)
+  shadow-damage: 4       # extra damage Touch a Shadow does after the hit (4 = two hearts) ...
+  shadow-damage-ticks: 40       # ... spread over this long (40 = 2 seconds) ...
+  shadow-interval-ticks: 10     # ... in a pulse this often (10 = every half second)
+  shadow-blindness-ticks: 40    # how long Touch a Shadow blinds (40 = 2 seconds)
+
+Projection:
+  cooldown: 30           # starts when the projection is gone
+  health: 20             # its health points (2 = one heart)
+  damage: 2              # health points per punch (2 = one heart)
+  attack-range: 1.2      # how close it must be to punch (blocks, edge to edge)
+  attack-interval-ticks: 15     # time between punches
+  attack-hit-delay-ticks: 4     # the punch lands this long after the swing starts
+  target-range: 32       # how far it looks for someone to charge
+  speed: 1.6             # how fast it runs (1.6 is about a sprinting player)
+  lifetime-ticks: 1200    # how long it stays (300 = 15 seconds)
+  cast-min-ticks: 60     # it uses one of your attack moves every this long ...
+  cast-max-ticks: 120    # ... to this long, picked at random (20 = 1 second)
+  cast-range: 12         # only when its target is this close and in sight
+  damage-multiplier: 0.5 # the moves it uses do this much of your damage (never below half a heart)
 
 SwitchOnALazer:
   cooldown: 30
   duration-ticks: 200    # how long the Lazer is boosted (200 = 10 seconds)
   damage-multiplier: 2   # the Lazer damage is multiplied by this while it lasts
+
+Clones:
+  cooldown: 30           # starts over every time a clone dies
+  arm-ticks: 200         # how long you have to hit someone after casting it (200 = 10 seconds)
+  health: 4             # health points of each clone (10 = 5 hearts)
+  clone1-angle: 120      # degrees round the victim from you to Clone 1 (120 and 240 make an equal-sided triangle)
+  clone1-distance: 0     # blocks from the victim to Clone 1 (0 = the same as yours)
+  clone2-angle: 240      # degrees round the victim from you to Clone 2
+  clone2-distance: 0     # blocks from the victim to Clone 2 (0 = the same as yours)
+  min-distance: 2        # clones never stand closer to the victim than this
+  max-distance: 30       # or farther from them than this
+  stack-damage: 1        # 1 = your hit and each clone's all count; 0 = the game swallows hits that land together
+  damage-multiplier: 0.5 # a clone's hits are yours times this, but never pushed below half a heart
+
+Swap1:
+  cooldown: 3            # trade places with Clone 1
+
+Swap2:
+  cooldown: 3            # trade places with Clone 2
 
 # ---- Nathan ----
 
@@ -366,13 +496,13 @@ SummonWarrior:
 # ---- Guy (shikigami item): a small floating AI helper (guy.bbmodel) that follows you and fights ----
 SummonGuy:
   cooldown: 60
-  health: 20                  # its health points (2 = one heart)
+  health: 30                  # its health points (2 = one heart)
   damage: 1                   # damage of the bump (1 = half a heart)
   knockback: 0.5              # sideways shove in a random direction
   lift: 0.4                   # how far up the bump throws them
-  dash-speed: 1.5             # blocks per tick on the way to the target
-  dash-delay-ticks: 1         # how long after someone hurts you Guy sets off (1 tick = the soonest it can be)
-  strike-cooldown-ticks: 40   # after a strike he stays by you this long before he will go for anyone again (40 = 2 seconds)
+  dash-speed: 2.5             # blocks per tick on the way to the target
+  dash-delay-ticks: 5         # how long after someone hurts you Guy sets off (1 tick = the soonest it can be)
+  strike-cooldown-ticks: 1   # after a strike he stays by you this long before he will go for anyone again (40 = 2 seconds)
   hit-memory-ticks: 40        # if Guy cannot reach the target in this long, he gives up and returns to you anyway
   hover-height: 1.6           # how many blocks above you he floats
   hover-behind: 1.6           # how many blocks behind you he floats
@@ -383,6 +513,11 @@ SummonGuy:
   lifetime-ticks: 1200        # despawns after this long (1200 = 60 seconds, 0 = never)
   idle-ticks: 0               # despawns after this long without a hit (0 = never)
   max-active: 1               # how many of these you can have out at once
+  # what he goes after, when you hit it or it hits you
+  target-players: 1           # 1 = players and training dummies, 0 = he ignores them
+  target-shikigami: 1         # 1 = other players' shikigami, 0 = he ignores them
+  target-hostile: 0           # 1 = monsters (zombies, skeletons ...), 0 = he ignores them
+  target-other-mobs: 0        # 1 = also animals, villagers and anything else that can be hit, 0 = he ignores them
 
 # ---- Pink! (shikigami item): a player-shaped fighter in the pink skin (pink.bbmodel) that follows you and fights ----
 SummonPink:
@@ -430,15 +565,19 @@ SummonAnnoyance:
 
 # End it (lent while Pink! is out): Pink! grows huge, runs at its target and blows up. The summon's cooldown starts then.
 EndIt:
-  cooldown: 0                 # it is used once and taken away, so this never matters
+  cooldown: 30                 # it is used once and taken away, so this never matters
   height: 10                  # how tall Pink! grows (blocks); every other size grows by the same amount
   grow-ticks: 20              # how long the growing takes (20 = 1 second); it stands still meanwhile
   speed: 0.6                  # how fast it runs at its target (blocks per tick, 0.6 = 12 blocks a second)
-  target-range: 24            # it runs at the nearest enemy within this many blocks (players, others' shikigami, hostile mobs)
+  target-range: 75            # it runs at the nearest target within this many blocks (of the kinds switched on below)
+  target-players: 1           # 1 = it runs at players (not you), 0 = it ignores them
+  target-shikigami: 0         # 1 = it runs at other players' shikigami, 0 = it ignores them
+  target-hostile: 0           # 1 = it runs at monsters (zombies, skeletons ...), 0 = it ignores them
+  target-other-mobs: 0        # 1 = it also runs at animals, villagers and anything else that can be hit, 0 = it ignores them
   follow-distance: 4          # with no enemy in range it follows you, staying within this many blocks
   max-ticks: 200              # if it has run at enemies this long without reaching one, it blows up where it is (200 = 10 seconds)
   radius: 8                   # blast size (blocks)
-  damage: 30                  # health points dealt to everyone in the blast (30 = 15 hearts); never you or your shikigami
+  damage: 10                  # health points dealt to everyone in the blast (30 = 15 hearts); never you or your shikigami
   horizontal-force: 2.5       # push away from the blast
   lift: 1.0                   # and upwards
 
@@ -504,7 +643,7 @@ TitansWrath:
 SeattleMist:
   cooldown: 60
   chaos-cost: 100             # chaos needed to cast it; casting empties the bar
-  radius: 20                  # radius of the dome, in blocks
+  radius: 25                  # radius of the dome, in blocks
   thickness: 2                # how thick its wall is
   form-ticks: 40              # how long the dome takes to close (40 = 2 seconds)
   duration-ticks: 900         # how long the domain lasts after the cutscene (900 = 45 seconds)
@@ -512,8 +651,8 @@ SeattleMist:
   caster-mist: 0.5              # how much of the mist you (the caster) see: 0 = none, 1 = as much as everyone else, 0.5 = half. You still see the whole cutscene
   stalker-hunts-caster: 0     # 1 = you can be the chosen one too, and its strikes hurt you (for testing); 0 = only others
   # the Mist Stalker
-  health: 500                  # its health points (2 = one heart)
-  damage: 1                   # health points per strike (6 = 3 hearts)
+  health: 250                  # its health points (2 = one heart)
+  damage: 3                   # health points per strike (6 = 3 hearts)
   attack-range: 2           # how close it must be to strike (blocks, edge to edge)
   attack-interval-ticks: 15   # time between strikes (20 = 1 second)
   attack-hit-delay-ticks: 5   # the strike lands this long after its attack animation starts (the skull darts in at 0.3 s)
@@ -584,7 +723,7 @@ ExplosiveGravityBomb:
   pull-radius: 50        # how far away it drags things in from
   pull-force: 0.9       # how hard it drags, per tick
   radius: 20             # the explosion hurts everything within this many blocks
-  damage: 20              # health points of the explosion (6 = 3 hearts)
+  damage: 10              # health points of the explosion (6 = 3 hearts)
   blast-radius: 30       # the explosion throws everything within this many blocks away
   knockback: 2.5         # how hard it throws things (full strength up close, a third at the edge)
 
@@ -595,7 +734,11 @@ JogaBonito:
   hitbox: 1.0
   max-ticks: 30          # 60 ticks = 3 seconds of flight
   gravity: 0.02          # how much the ball drops every tick (0 = flies straight)
-  damage: 1              # health points on impact (1 = half a heart)
+  damage: 1              # health points if it hits after less than mid-distance blocks (1 = half a heart)
+  mid-distance: 7        # from this many blocks ...
+  mid-damage: 3          # ... it does this (3 = one and a half hearts)
+  far-distance: 15       # beyond this many blocks ...
+  far-damage: 4          # ... it does this (4 = two hearts)
   knockback: 0.6         # how hard it shoves the victim back (horizontal)
   lift: 0.25             # how much it pops them upward
   stun-ticks: 1         # how long their movement is held still afterwards (10 = half a second)
@@ -682,3 +825,103 @@ Hysteria:
   confusion-ticks: 400        # how long the hallucinations go on (400 = 20 seconds)
   illusion-min-gap-ticks: 20  # a new hallucination starts every 1 to 2.5 seconds
   illusion-max-gap-ticks: 50
+
+# ---- Domain: Kaleidoscope (amethyst shard) ----
+# A dome that turns through red, orange, yellow, green, blue, indigo and purple, each with its own effect.
+# Damage is health points (2 = one heart); 20 ticks = 1 second.
+Kaleidoscope:
+  cooldown: 60
+  chaos-cost: 100             # chaos needed to cast it; casting empties the bar
+  radius: 25                  # radius of the dome, in blocks
+  thickness: 2                # how thick its wall is
+  form-ticks: 40              # how long the dome takes to close
+  phase-ticks: 240            # how long each colour lasts (240 = 12 seconds)
+  rotations: 3                # full turns of the seven colours before the domain ends
+  paint-ticks: 12             # how long the dome takes to change colour, from the floor up
+  mist-density: 25            # motes of coloured mist sent to each player every 4 ticks (0 = no mist)
+  # ---- red: the caster regenerates, giant apples rain down ----
+  regen-ticks: 120            # your Regeneration (120 = 6 seconds)
+  regen-amplifier: 1          # its level minus one (1 = Regeneration II)
+  apple-interval-ticks: 1     # a new apple this often (1 = 20 a second)
+  apple-damage: 4             # health points when one hits (4 = two hearts)
+  apple-stun-ticks: 30        # and how long it stuns (30 = 1.5 seconds)
+  apple-hit-radius: 1.6       # how close it must land to hit (blocks)
+  apple-size: 3               # how big an apple is drawn
+  # ---- orange: meteors ----
+  meteor-count: 3             # meteors that fall together
+  meteor-volleys: 1           # how many times they fall while orange is up
+  meteor-speed: 0.55          # blocks per tick
+  meteor-size: 3.5            # how big a meteor is, in blocks
+  meteor-radius: 8            # how far the explosion reaches
+  meteor-damage: 8            # health points (8 = four hearts)
+  flame-radius: 6             # radius of the flame circle each one leaves
+  flame-damage: 1             # health points a second for standing in the flames (1 = half a heart)
+  flame-ticks: 160            # how long the flames burn (160 = 8 seconds)
+  # ---- yellow: the sun ----
+  sun-height: 11              # how far above the floor it hangs, over the middle
+  sun-size: 7                 # how big it grows, in blocks
+  sun-fuse-ticks: 86          # it explodes after this long (86 = 4.3 seconds)
+  sun-damage: 3               # health points a second while it burns (3 = one and a half hearts)
+  sun-blast-damage: 10        # health points when it explodes (10 = five hearts)
+  sun-weakness-ticks: 140     # weakness from the explosion (140 = 7 seconds)
+  sun-blindness-ticks: 100    # blindness from the explosion (100 = 5 seconds)
+  # ---- green: tornadoes ----
+  haste-amplifier: 1          # your Haste in green and purple, level minus one
+  slowness-amplifier: 1       # enemies' Slowness in green, level minus one
+  tornado-count: 3
+  tornado-speed: 0.2          # blocks per tick (a walking player does about 0.22)
+  tornado-pull: 0.22          # how hard each tug of its pull is
+  tornado-pull-radius: 6
+  tornado-catch-radius: 1.6   # this close and you are thrown
+  tornado-lift-ticks: 60      # how long you levitate, silenced (60 = 3 seconds)
+  tornado-lift-amplifier: 3   # how fast you rise (Levitation level minus one)
+  tornado-fall-damage: 6      # health points on hitting the floor (6 = three hearts)
+  # ---- blue: snowstorm ----
+  snow-damage: 8              # health points over the storm (8 = four hearts)
+  snow-damage-ticks: 40       # how long the storm takes to deal it (40 = 2 seconds)
+  freeze-ticks: 100           # then enemies are frozen and silenced this long (100 = 5 seconds)
+  # ---- indigo: tainted water, only enemies are in it ----
+  water-height: 12            # how deep the water is, in blocks
+  poison-amplifier: 0         # level minus one of their Poison
+  water-slowness-amplifier: 1 # level minus one of their Slowness
+  # ---- purple: night and the moon ----
+  night-effect-ticks: 100     # blindness, silence and weakness (100 = 5 seconds)
+  moon-height: 16             # how far above the floor the moon hangs
+  moon-size: 5                # how big it is, in blocks
+  beam-damage: 4              # health points a second to anyone the beam touches (4 = two hearts)
+  beam-width: 1.2             # how close to the beam counts as touching it
+  beam-range: 60              # how far your crosshair reaches
+
+# ---- Line of Action (mobility): a boost pad laid along the ground ----
+LineOfAction:
+  cooldown: 14
+  length: 30                  # how far the pad reaches, in blocks (a wall ends it sooner)
+  width: 3                    # how wide it is
+  extend-ticks: 10            # how long it takes to shoot out to full length (10 = half a second)
+  duration-ticks: 160         # how long it stays after that (160 = 8 seconds)
+  amplifier: 7                # the Speed level minus one while on it (3 = Speed IV)
+  boost-ticks: 15             # how long the Speed lasts after you step off (15 = three quarters of a second)
+
+# ---- Maximum: Toil and Trouble (amethyst shard): a giant hamster ball ----
+ToilAndTrouble:
+  cooldown: 45
+  chaos-cost: 50              # chaos needed to use it, and spent when it goes off (the rest of the bar stays)
+  duration-ticks: 240         # how long you are in the ball (160 = 8 seconds)
+  radius: 2.5                 # from the middle of the ball to its wall (2.5 = a ball 5 blocks wide)
+  amplifier: 2                # your Speed level minus one inside it (2 = Speed III)
+  damage: 4                   # health points to an enemy the ball touches (4 = two hearts)
+  contact-ticks: 20           # the same enemy can be hit again after this long (20 = 1 second)
+  knockback: 0.9              # how hard a touched enemy is bumped away (0 = not at all)
+  jump-height: 14             # how high you jump inside it, in blocks
+  impact-radius: 3.5          # how far a landing reaches (3.5 = 7 blocks wide)
+  impact-damage: 2            # health points to enemies in a landing (2 = one heart)
+
+# ---- Domain: Die (amethyst shard): the plain dome, and everyone inside is hurt as it closes ----
+Die:
+  cooldown: 60
+  chaos-cost: 100             # chaos needed to cast it; casting empties the bar
+  radius: 25                  # radius of the dome, in blocks
+  thickness: 2                # how thick its wall is
+  form-ticks: 40              # how long the dome takes to close (40 = 2 seconds)
+  duration-ticks: 300         # how long it stands (300 = 15 seconds)
+  damage: 230                  # health points to everyone inside as it closes (24 = 12 hearts)

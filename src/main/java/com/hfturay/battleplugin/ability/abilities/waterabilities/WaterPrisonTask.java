@@ -61,7 +61,7 @@ final class WaterPrisonTask extends ScheduledAbilityTask {
         this.target = target;
         this.settings = settings;
 
-        this.bolt = owner.getPlayer().getEyeLocation().subtract(0, 0.45, 0);
+        this.bolt = owner.eyeLocation().subtract(0, 0.45, 0);
         Vector toTarget = target.getLocation().add(0, target.getHeight() / 2, 0).toVector().subtract(bolt.toVector());
         if (toTarget.lengthSquared() > 1.0E-8) {
             heading.copy(toTarget.normalize());

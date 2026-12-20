@@ -13,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.Sound;
 import org.bukkit.SoundCategory;
+import org.bukkit.entity.Enemy;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -30,9 +31,11 @@ import com.hfturay.battleplugin.BattlePlugin;
 import com.hfturay.battleplugin.ability.Ability;
 import com.hfturay.battleplugin.ability.AbilityFactory;
 import com.hfturay.battleplugin.ability.AbilitySlot;
+import com.hfturay.battleplugin.ability.abilities.marcusabilities.Hits;
 import com.hfturay.battleplugin.battleplayer.BattlePlayer;
 import com.hfturay.battleplugin.combatservice.AbilityUseLog;
 import com.hfturay.battleplugin.combatservice.Knockback;
+import com.hfturay.battleplugin.dummyservice.DummyService;
 import com.hfturay.battleplugin.shikigamiservice.BrainShikigami;
 import com.hfturay.battleplugin.targetingservice.Targets;
 
@@ -41,15 +44,18 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 
 /**
- * What Guy does in a fight. Whenever a player or a shikigami damages his owner, Guy dashes to them a moment later,
- * bumps into them (a little damage and a small shove in a random direction, upward), then flies straight back to the
+ * What Guy does in a fight. Whenever his owner damages something he may go after, or it damages his owner, Guy dashes
+ * to it a moment later, bumps into it (a little damage and a small shove in a random direction, upward), then flies straight back to the
  * owner. One bump per trip, and he waits strikeCooldownTicks after getting back before he will go again, so he never
  * keeps hounding anyone.
+ *
+ * What he may go after is set by switches in abilities.yml (1 = yes, 0 = no), the same four End It has: target-players
+ * (training dummies count as players), target-shikigami, target-hostile (monsters) and target-other-mobs.
  *
  * Guy's own hit is dealt while the "striking" flag is up, and the listener ignores any damage that happens during it.
  * His hit is still credited to the owner (kills, immunity).
  *
- * If Guy is already out on a dash, new hits on the owner are ignored until he is back. If he cannot reach the target
+ * If Guy is already out on a dash, new hits either way are ignored until he is back. If he cannot reach the target
  * within giveUpTicks he gives up and returns anyway.
  *
  * Learning: while he is out, Guy adds up the damage every player does to his owner. When one player has done learnDamage
@@ -62,7 +68,10 @@ public final class GuyHelper implements Listener {
     public record Settings(double damage, double knockback, double lift, double dashSpeed, int delayTicks,
                            int giveUpTicks, double returnSpeed, double hoverHeight, double hoverBehind,
                            double learnDamage, int windowTicks, int scanTicks, double scanDistance,
-                           int strikeCooldownTicks) { }
+                           int strikeCooldownTicks, Kinds targets) { }
+
+    /** The kinds of thing Guy may go after. */
+    public record Kinds(boolean players, boolean shikigami, boolean hostile, boolean other) { }
 
     private static final int MAX_RETURN_TICKS = 60;
     private static final int MAX_SCAN_TRIP_TICKS = 100;    // longest Guy will fly to someone he wants to scan
@@ -210,16 +219,53 @@ public final class GuyHelper implements Listener {
         if (attacker instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
             attacker = shooter;
         }
-        boolean person = attacker instanceof Player;
-        boolean shikigami = BattlePlugin.getInstance().getShikigamiService().brainOf(attacker) != null;
-        if (!(attacker instanceof LivingEntity victim) || !(person || shikigami) || attacker.equals(owner)
-            || attacker.equals(mob) || !Targets.isTargetable(guy.brain.getOwner(), victim)) {
+        if (!(attacker instanceof LivingEntity victim) || attacker.equals(owner) || attacker.equals(mob)
+            || !wanted(guy, victim)) {
             return;
         }
+        sendAfter(guy, victim);
+    }
+
+    /** The owner hurts something with anything of theirs (a punch, an arrow, an ability): Guy follows it up. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onOwnerHits(EntityDamageByEntityEvent event) {
+        if (striking || !(event.getEntity() instanceof LivingEntity victim)) {
+            return;
+        }
+        Entity damager = event.getDamager();
+        if (damager instanceof Projectile projectile && projectile.getShooter() instanceof Entity shooter) {
+            damager = shooter;
+        }
+        if (!(damager instanceof Player owner) || owner.equals(victim)) {
+            return;
+        }
+        Guy guy = guys.get(owner.getUniqueId());
+        if (guy == null || !guy.brain.mob().isValid() || victim.equals(guy.brain.mob()) || !wanted(guy, victim)) {
+            return;
+        }
+        sendAfter(guy, victim);
+    }
+
+    /** True if the owner may hit this and Guy's switches let him go after its kind. */
+    private static boolean wanted(Guy guy, LivingEntity entity) {
+        if (!Targets.isTargetable(guy.brain.getOwner(), entity)) {
+            return false;
+        }
+        Kinds kinds = guy.settings.targets();
+        if (entity instanceof Player || DummyService.isDummy(entity)) {
+            return kinds.players();
+        }
+        if (Targets.shikigamiOwnerOf(entity) != null) {
+            return kinds.shikigami();
+        }
+        return entity instanceof Enemy ? kinds.hostile() : kinds.other();
+    }
+
+    /** Sets Guy off after someone, unless he is already out or has only just got back. */
+    private void sendAfter(Guy guy, LivingEntity victim) {
         if (guy.dash != null || guy.scan != null || Bukkit.getCurrentTick() < guy.readyAt) {
             return;
         }
-
         guy.dash = new Dash(guy, victim);
         guy.dash.runTaskTimer(BattlePlugin.getInstance(), Math.max(1, guy.settings.delayTicks()), 1L);
     }
@@ -516,7 +562,7 @@ public final class GuyHelper implements Listener {
             // Not counted as the owner attacking: the listener ignores damage dealt while this flag is up.
             striking = true;
             try {
-                BattlePlugin.getInstance().getDamageService().damage(owner, victim, guy.settings.damage());
+                Hits.through(owner, victim, guy.settings.damage());
             } finally {
                 striking = false;
             }

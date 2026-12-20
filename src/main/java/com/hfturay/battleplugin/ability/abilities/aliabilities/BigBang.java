@@ -35,8 +35,8 @@ public class BigBang extends AOEAbility {
 
     @Override
     protected Activation onActivate() {
-        BattlePlugin.getInstance().getParticleService().follow(owner, AliParticles.BIG_BANG_BURST, owner.getPlayer(), ParticleService.UNTIL_DONE);
-        Location center = owner.getPlayer().getLocation();
+        BattlePlugin.getInstance().getParticleService().follow(owner, AliParticles.BIG_BANG_BURST, owner.body(), ParticleService.UNTIL_DONE);
+        Location center = owner.location();
         
         double damage = setting("damage");
         double horizontal = setting("horizontal-force");

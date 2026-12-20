@@ -23,17 +23,18 @@ kits:
     buff: [adrenaline]
 
   damon:
-    attack: [brick, homebrew, lazer, landmine]
-    mobility: [leap, disengage]
+    attack: [brick, homebrew, lazer, landmine, clones]
+    mobility: [leap, disengage, swap1, swap2]
     buff: [adrenaline, switchonalazer]
 
   ali:
     attack: [brick, pharahrocket, laser, bigbang]
     mobility: [leap, teleport]
     buff: [adrenaline, cheesesandwichandtangerines]
+    domain: [die]
 
   muhammad:
-    attack: [brick, pipebomb, anthraxpackage, meltdownofwaves]
+    attack: [brick, pipebomb, anthraxpackage, sonataforthefallen]
     mobility: [leap, shortcut]
     buff: [adrenaline, revolutionaryspirit]
 
@@ -48,6 +49,13 @@ kits:
     mobility: [leap, strongleap]
     buff: [adrenaline, theascended]
 
+  marcus:
+    attack: [brick, stickybomb, nauseousgas, touchashadow]
+    mobility: [leap, lineofaction]
+    buff: [adrenaline, refining]
+    shikigami: [projection]
+    domain: [kaleidoscope, toilandtrouble]
+
 # Who gets which kit. The key is a username or a UUID.
 players:
   KingGorbnak: hassan
@@ -57,4 +65,5 @@ players:
   9ca465a8-9ce6-47ba-a835-da96a4243128: ali     # Beshboy
   2c9324ec-31d8-48b8-b0dc-43878d09e1cc: muhammad  # Mo
   0c62a5a2-e5d4-447a-a710-18e376c2792f: nathan  # Epikram
+  tacosyrup: marcus   # Marcus
   # Add friends by username, for example:   TheirName: nathan

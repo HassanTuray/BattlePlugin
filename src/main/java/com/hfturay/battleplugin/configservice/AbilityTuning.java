@@ -29,9 +29,35 @@ public final class AbilityTuning {
     /** The settings an ability may have. A name outside this list is reported as a probable typo. */
     public static final Set<String> KNOWN_KEYS = Set.of(
         "cooldown", "speed", "max-ticks", "hitbox", "radius", "damage", "horizontal-force", "lift",
+        // Sonata For The Fallen
+        "fail-cooldown", "frost-range", "frost-angle", "frost-damage", "frost-slow-ticks", "frost-slow-amplifier",
+        "dirge-length", "dirge-width", "dirge-extend-ticks", "dirge-linger-ticks", "dirge-damage", "dirge-fire-ticks",
+        "requiem-range", "requiem-delay-ticks", "requiem-inner-radius", "requiem-inner-damage", "requiem-outer-radius",
+        "requiem-outer-damage", "requiem-buff-ticks", "requiem-buff-amplifier",
+        // Joga Bonito: damage by distance
+        "mid-distance", "mid-damage", "far-damage",
+        // Toil and Trouble
+        "contact-ticks", "jump-height", "impact-radius", "impact-damage",
+        // Line of Action
+        "length", "extend-ticks", "boost-ticks",
+        // Domain: Kaleidoscope
+        "phase-ticks", "rotations", "paint-ticks", "mist-density", "regen-ticks", "regen-amplifier",
+        "apple-interval-ticks", "apple-damage", "apple-stun-ticks", "apple-hit-radius", "apple-size",
+        "meteor-count", "meteor-volleys", "meteor-speed", "meteor-size", "meteor-radius", "meteor-damage",
+        "flame-radius", "flame-damage", "flame-ticks", "sun-height", "sun-size", "sun-fuse-ticks", "sun-damage",
+        "sun-blast-damage", "sun-weakness-ticks", "sun-blindness-ticks", "haste-amplifier", "slowness-amplifier",
+        "tornado-count", "tornado-speed", "tornado-pull", "tornado-pull-radius", "tornado-catch-radius",
+        "tornado-lift-ticks", "tornado-lift-amplifier", "tornado-fall-damage", "snow-damage", "snow-damage-ticks",
+        "freeze-ticks", "water-height", "water-slowness-amplifier", "night-effect-ticks", "moon-height",
+        "moon-size", "beam-damage", "beam-width", "beam-range",
         "range", "duration-ticks", "amplifier",
         // projectiles and blasts
-        "gravity", "knockback", "interval-ticks", "effect-ticks", "x-bound", "y-bound", "z-bound",
+        "gravity", "knockback", "fuse-ticks",
+        // Projection: how often and how close it uses a move
+        "cast-min-ticks", "cast-max-ticks", "cast-range",
+        // Refining: what it adds to Marcus's other moves
+        "sticky-blasts", "sticky-gap-ticks", "gas-burst-damage", "shadow-damage", "shadow-damage-ticks",
+        "shadow-interval-ticks", "shadow-blindness-ticks", "interval-ticks", "effect-ticks", "x-bound", "y-bound", "z-bound",
         // potion levels
         "slow-amplifier", "poison-amplifier", "wither-amplifier", "blindness-amplifier", "night-vision-amplifier",
         "strength-amplifier", "resistance-amplifier", "regeneration-amplifier",
@@ -47,14 +73,21 @@ public final class AbilityTuning {
         "pitch-lift", "min-horizontal-multiplier", "min-vertical-multiplier", "regeneration-ticks",
         "damage-multiplier", "combo-ticks", "slam-force", "stun-ticks", "homing-distance", "turn-strength",
         "homing-damage-multiplier", "catch-radius", "damage-bonus", "jump-amplifier", "walk-speed", "end-health",
+        // Clones
+        "arm-ticks", "clone1-angle", "clone1-distance", "clone2-angle", "clone2-distance", "max-distance",
+        "stack-damage",
         // Shikigami
         "health", "attack-range", "attack-interval-ticks", "target-range", "follow-distance", "leash-distance",
         "lifetime-ticks", "idle-ticks", "max-active", "hit-memory-ticks", "flame-interval-ticks", "attack-hit-delay-ticks",
         "bomb-interval-ticks", "bomb-speed", "bomb-gravity", "bomb-hitbox", "bomb-max-ticks", "bomb-radius", "bomb-damage", "bomb-knockback",
         "grow-ticks", "guard-range",
         "hover-range", "move-speed", "retreat-speed", "orbit-speed", "look-angle", "touch-range", "min-distance", "strike-cooldown-ticks", "catch-up-ticks",
+        // End it: what Pink! runs at (1 = yes, 0 = no)
+        "target-players", "target-shikigami", "target-hostile", "target-other-mobs", 
+        // Hit scans (Lazer, Laser): how thick the ray is
+        "ray-size", 
         // Natural disasters
-        "caster-shake", "shake", "spike-height", "spike-spacing", "depth", "travel", "ticks-per-block", "push",
+        "fling-radius", "fling-delay-ticks", "fling-speed", "fling-lift", "fling-free-ticks", "blast-ticks", "debris-count", "near-damage", "damage-distance", "pull", "swirl", "core-radius", "caster-shake", "shake", "spike-height", "spike-spacing", "depth", "travel", "ticks-per-block", "push",
         // Maximum techniques
         "explosion-power", "break-blocks",
         // Domain expansions
