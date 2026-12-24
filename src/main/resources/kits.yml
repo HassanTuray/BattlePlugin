@@ -24,7 +24,7 @@ kits:
 
   damon:
     attack: [brick, homebrew, lazer, landmine, clones]
-    mobility: [leap, disengage, swap1, swap2]
+    mobility: [leap, teleport, swap1, swap2]
     buff: [adrenaline, switchonalazer]
 
   ali:
@@ -35,23 +35,23 @@ kits:
 
   muhammad:
     attack: [brick, pipebomb, anthraxpackage, sonataforthefallen]
-    mobility: [leap, shortcut]
+    mobility: [leap, teleport, shortcut]
     buff: [adrenaline, revolutionaryspirit]
 
   hassan:
     attack: [brick, malware, jogabonito]
-    mobility: [leap, flyingraijin]     # flyingraijin = the Raijin mark arrow + Use Raijin
+    mobility: [leap, teleport, flyingraijin]     # flyingraijin = the Raijin mark arrow + Use Raijin
     buff: [adrenaline, shilajit]
     domain: [explosivegravitybomb]     # a maximum technique: needs 50 chaos
 
   nathan:
     attack: [brick, orbthrow, threehits, grandslam]
-    mobility: [leap, strongleap]
+    mobility: [leap, teleport, strongleap]
     buff: [adrenaline, theascended]
 
   marcus:
     attack: [brick, stickybomb, nauseousgas, touchashadow]
-    mobility: [leap, lineofaction]
+    mobility: [leap, teleport, lineofaction]
     buff: [adrenaline, refining]
     shikigami: [projection]
     domain: [kaleidoscope, toilandtrouble]

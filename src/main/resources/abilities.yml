@@ -150,10 +150,10 @@ WaterBarrage:
   damage: 2              # health points per hit (2 = one heart)
   count: 3               # how many blasts are fired
   interval-ticks: 10     # ticks between launches (10 = half a second)
-  speed: 0.65             # blocks per tick each blast travels
+  speed: 0.70             # blocks per tick each blast travels
   hitbox: 1            # how close to a player counts as a hit
   max-ticks: 100          # a blast that has not hit anything by now disappears
-  trail-ticks: 3         # how long the water a blast leaves behind it stays before it is removed
+  trail-ticks: 50         # how long the water a blast leaves behind it stays before it is removed
   turn-rate: 0.5        # how sharply a blast turns toward the spot you look at each tick (0 = straight line, 1 = snaps to it)
   range: 30             # looking at open air, the blasts head for the point this many blocks out
 
